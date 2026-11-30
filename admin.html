@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel · Pods Store MX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/shop.css?v=3">
+</head>
+<body class="admin-page">
+  <main class="admin wrap">
+    <header class="adm-head">
+      <div>
+        <p class="eyebrow">Solo administración</p>
+        <h1>Panel de Pods Store MX</h1>
+      </div>
+      <div class="adm-actions">
+        <button class="btn primary" type="button" id="loginBtn" hidden>Entrar con Facebook</button>
+        <button class="btn ghost" type="button" id="logoutBtn" hidden>Salir</button>
+      </div>
+    </header>
+    <p class="adm-status" id="status" role="status">Cargando…</p>
+
+    <section id="panel" hidden>
+      <nav class="adm-tabs" aria-label="Secciones">
+        <button type="button" data-tab="reviews" aria-pressed="true">Reseñas pendientes <span id="pendCount"></span></button>
+        <button type="button" data-tab="chats" aria-pressed="false">Chats</button>
+      </nav>
+
+      <section id="tab-reviews" class="adm-tab">
+        <div class="adm-list" id="pending"></div>
+      </section>
+
+      <section id="tab-chats" class="adm-tab" hidden>
+        <div class="chat-layout">
+          <ul class="chat-list" id="chatList"></ul>
+          <div class="chat-thread">
+            <div class="chat-msgs" id="msgs" role="log" aria-live="polite"><p class="adm-empty">Elige un chat.</p></div>
+            <form class="chat-reply" id="replyForm" hidden>
+              <input id="replyText" maxlength="500" placeholder="Escribe tu respuesta" aria-label="Respuesta" autocomplete="off">
+              <button class="btn primary" type="submit">Responder</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
