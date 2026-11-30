@@ -21,7 +21,7 @@ const CONFIG = {
   brand: "Pods Store MX",
 
   // Texto exacto de la barra superior.
-  holiday: { text: "Feliz Navidad y próspero año nuevo" },
+  holiday: { text: "Feliz Navidad y Próspero Año Nuevo" },
 
   // WhatsApp comercial. Código de país + número, sin espacios ni signos.
   whatsapp: "525650620897",
@@ -152,7 +152,7 @@ const CONFIG = {
   // Backend (Supabase): reseñas con aprobación y chat con el equipo.
   // Pega aquí la URL y la clave pública (anon) de tu proyecto. Ver backend/LEEME-BACKEND.md.
   // Mientras digan REEMPLAZAR, la web funciona sin backend.
-  backend: { url: "REEMPLAZAR", anonKey: "REEMPLAZAR" },
+  backend: { url: "https://turqfphekcgbzvkaulqh.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1cnFmcGhla2NnYnp2a2F1bHFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjUxMjEsImV4cCI6MjExMTY0MTEyMX0.AnRS3xtcdfc1uRr56qxoWSR63udyphyKj2-nqJ_8yZA"},
 
   reviews: [
     { src: "img/reviews/resena1.jpg", rating: 4.9 },
