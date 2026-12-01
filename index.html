@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/styles.css?v=4" />
   <link rel="stylesheet" href="css/shop.css?v=4" />
   <link rel="icon" type="image/png" href="img/products/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
 </head>
 <body>
 
@@ -31,6 +32,7 @@
       <a href="#catalogo">Modelos</a>
       <a href="#ofertas">Ofertas</a>
       <a class="js-wholesale" href="#mayoreo" hidden>Mayoreo y menudeo</a>
+      <a id="quoteNav" href="#cotizacion-mayoreo" hidden>Solicitar cotización</a>
       <a href="#preguntas">Preguntas</a>
       <a href="#contacto">Contacto</a>
     </nav>
@@ -131,6 +133,16 @@
     </div>
   </section>
 
+  <section class="bundles-section" id="bundlesSection" aria-labelledby="bundles-title" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Combina productos</p><h2 id="bundles-title">Paquetes armables</h2></div>
+        <p class="intro">Paquetes disponibles en la tienda.</p>
+      </div>
+      <div class="grid" id="bundlesGrid"></div>
+    </div>
+  </section>
+
   <section id="ofertas" aria-labelledby="ofertas-title" class="offers">
     <div class="wrap">
       <div class="sec-head">
@@ -176,6 +188,27 @@
         <p class="result" id="whResult" role="status" aria-live="polite"></p>
         <a class="btn primary block" id="whWa" href="#" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
       </div>
+    </div>
+  </section>
+
+  <section id="cotizacion-mayoreo" class="wholesale-quote-section" aria-labelledby="quote-title" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Atención a negocios</p><h2 id="quote-title">Cotización de mayoreo</h2></div>
+        <p class="intro">Cuéntanos qué necesitas y nos pondremos en contacto para cotizar.</p>
+      </div>
+      <form class="review-form quote-form" id="quoteForm">
+        <label>Nombre<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+        <label>Empresa (opcional)<input name="company" maxlength="120" autocomplete="organization"></label>
+        <label>WhatsApp<input name="whatsapp" required type="tel" minlength="8" maxlength="30" autocomplete="tel"></label>
+        <label>Ciudad<input name="city" required maxlength="100" autocomplete="address-level2"></label>
+        <label>Modelo de interés<select name="product_id" id="quoteProduct" required></select></label>
+        <label>Cantidad aproximada<input name="approximate_quantity" type="number" required min="1" max="100000" step="1"></label>
+        <label>Comentarios<textarea name="comments" maxlength="1000" rows="4"></textarea></label>
+        <label class="hp" aria-hidden="true">Sitio web<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="btn primary" type="submit">Solicitar cotización</button>
+        <p class="review-msg" id="quoteMsg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -390,6 +423,7 @@
         <h3 id="foot-atencion">Atención al cliente</h3>
         <a href="#proceso">Cómo comprar</a>
         <a href="garantia.html">Garantía y soporte</a>
+        <a href="seguimiento.html">Seguimiento de pedido</a>
         <a href="#preguntas">Preguntas frecuentes</a>
         <a href="#contacto">Contacto</a>
         <a data-group href="#" target="_blank" rel="noopener" hidden>Grupo de WhatsApp</a>
@@ -473,6 +507,12 @@
     <button class="close" id="closeCart">Cerrar</button>
   </header>
   <div class="lines" id="lines"></div>
+  <form class="coupon-form" id="couponForm" autocomplete="off">
+    <label for="couponCode">Cupón</label>
+    <div><input id="couponCode" maxlength="40" aria-label="Código de cupón"><button type="submit" class="btn ghost">Aplicar</button></div>
+    <p id="couponMsg" class="coupon-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="coupon-discount" id="discountRow" hidden><span>Descuento</span><strong id="discountAmount"></strong></div>
   <div class="total"><span>Total estimado</span><span id="total">$0</span></div>
   <div class="field">
     <label for="name">Tu nombre</label>
@@ -502,5 +542,6 @@
 <script src="js/site.js?v=4"></script>
 <script src="js/app.js?v=4"></script>
 <script src="js/reviews.js?v=4"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

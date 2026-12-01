@@ -10,9 +10,14 @@ window.onbeforeunload = function () {
 
 (() => {
   const holiday = document.querySelector("[data-holiday]");
-  if (holiday && typeof CONFIG !== "undefined" && CONFIG.holiday?.text) holiday.textContent = CONFIG.holiday.text;
   const holidayBar = document.querySelector(".xmas-bar");
-  if (holidayBar && holiday && typeof CONFIG !== "undefined") {
+  const applyHolidayMode = (enabled) => {
+    document.documentElement.classList.toggle("holiday-off", !enabled);
+    if (holidayBar) holidayBar.hidden = !enabled;
+    window.setHolidaySnow?.(enabled);
+    if (!enabled || !holidayBar || !holiday || typeof CONFIG === "undefined") return;
+    holidayBar.hidden = false;
+    holiday.textContent = CONFIG.holiday?.text || "";
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     const christmas = new Date(now.getFullYear(), 11, 25);
@@ -22,6 +27,42 @@ window.onbeforeunload = function () {
       const days = Math.ceil((christmas - now) / 86400000);
       holiday.textContent = `${days} ${days === 1 ? "día" : "días"} para Navidad · ${CONFIG.holiday?.text || ""} · Último pedido para entrega antes del 25`;
     }
+  };
+  applyHolidayMode(true);
+
+  function renderAnnouncement(value) {
+    document.querySelector(".site-announcement")?.remove();
+    if (!value || value.enabled !== true || !String(value.text || "").trim()) return;
+    const bar = document.createElement("aside");
+    bar.className = "site-announcement";
+    const text = String(value.text).trim();
+    const href = String(value.link || "").trim();
+    if (href) {
+      try {
+        const url = new URL(href, location.href);
+        if (["http:", "https:"].includes(url.protocol)) {
+          const link = document.createElement("a");
+          link.href = url.href;
+          if (url.origin !== location.origin) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+          link.textContent = text;
+          bar.append(link);
+        }
+      } catch (_) {}
+    }
+    if (!bar.childElementCount) bar.textContent = text;
+    document.body.prepend(bar);
+  }
+
+  if (window.PSB?.ready) {
+    PSB.siteSettings().then((settings) => {
+      if (!settings) return;
+      const holidayValue = settings.holiday_mode;
+      const holidayEnabled = typeof holidayValue === "boolean"
+        ? holidayValue
+        : holidayValue && typeof holidayValue.enabled === "boolean" ? holidayValue.enabled : true;
+      applyHolidayMode(holidayEnabled);
+      renderAnnouncement(settings.announcement);
+    });
   }
 
   const socialBar = document.querySelector(".xmas-bar");

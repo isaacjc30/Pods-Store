@@ -12,6 +12,7 @@ window.importConfiguredProducts = async function (client, config) {
     desc: p.desc || "",
     images: Array.isArray(p.images) ? p.images : [],
     available: p.available !== false,
+    stock: Number.isInteger(p.stock) && p.stock >= 0 ? p.stock : 0,
     offer_until: null,
     sort,
     bestseller: p.bestseller === true,

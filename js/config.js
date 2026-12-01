@@ -19,6 +19,8 @@ const photos = (id) => (PHOTO_FILES[id] || []).map((f) => `img/products/${f}`);
 
 const CONFIG = {
   brand: "Pods Store MX",
+  // Dominio público para etiquetas al compartir. Sustituye REEMPLAZAR al publicar.
+  siteUrl: "https://REEMPLAZAR.example",
 
   // Texto exacto de la barra superior.
   holiday: { text: "Feliz Navidad y Próspero Año Nuevo" },
@@ -70,6 +72,7 @@ const CONFIG = {
 
   // Modelos. Todos son réplicas Premium.
   // available: false marca el producto como agotado.
+  // stock es opcional para uso local; cuando se define como entero, 0 marca Agotado.
   // fit y newest quedan disponibles para futuras recomendaciones.
   products: [
     {
@@ -150,6 +153,9 @@ const CONFIG = {
       images: photos("magsafe"),
     },
   ],
+
+  // Los paquetes se crean en Supabase desde la pestaña Paquetes del panel.
+  bundles: [],
 
   // Mensajes de compradores (publicados con su permiso). rating: calificación que dio el cliente.
   // Backend (Supabase): reseñas con aprobación y chat con el equipo.

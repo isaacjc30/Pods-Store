@@ -1,11 +1,17 @@
 const fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: CONFIG.currency, maximumFractionDigits: 0 });
 let products = CONFIG.products.slice();
+let bundles = Array.isArray(CONFIG.bundles) ? CONFIG.bundles.slice() : [];
 let backendCatalogLoaded = false;
+let appliedCoupon = null;
+let couponDiscount = 0;
 const CART_KEY = "pods-cart-v1";
 function readCart() {
   try {
     const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
-    return Object.entries(raw).filter(([id, qty]) => products.some((p) => p.id === id) && Number.isInteger(qty) && qty > 0 && qty <= 99);
+    return Object.entries(raw).filter(([id, qty]) => {
+      const itemId = id.startsWith("bundle:") ? id.slice(7) : id;
+      return /^[a-z0-9_-]{1,80}$/.test(itemId) && Number.isInteger(qty) && qty > 0 && qty <= 99;
+    });
   } catch (_) { return []; }
 }
 const cart = new Map(readCart());
@@ -30,11 +36,68 @@ const NEUTRAL = new Proxy(function () {}, {
 });
 const $ = (id) => document.getElementById(id) || NEUTRAL;
 const productById = (id) => products.find((p) => p.id === id);
+const bundleById = (id) => bundles.find((b) => b.id === id);
+const bundleKey = (id) => `bundle:${id}`;
+function cartItemByKey(key) {
+  if (key.startsWith("bundle:")) {
+    const bundle = bundleById(key.slice(7));
+    return bundle ? { ...bundle, isBundle: true, cartKey: key, images: bundle.image ? [bundle.image] : [] } : null;
+  }
+  const product = productById(key);
+  return product ? { ...product, isBundle: false, cartKey: key } : null;
+}
+function stockAvailable(item) {
+  if (!item || item.available === false) return false;
+  if (Number.isInteger(item.stock) && item.stock <= 0) return false;
+  return true;
+}
+function cartUsedStock(productId, excludedKey = null) {
+  let used = 0;
+  for (const [key, quantity] of cart) {
+    if (key === excludedKey) continue;
+    if (key.startsWith("bundle:")) {
+      const bundle = bundleById(key.slice(7));
+      if (bundle) used += (bundle.product_ids || []).filter((id) => id === productId).length * quantity;
+    } else if (key === productId) used += quantity;
+  }
+  return used;
+}
+function bundleMaxQuantity(bundle, excludedKey = null) {
+  if (!bundle || bundle.available === false || !Array.isArray(bundle.product_ids) || !bundle.product_ids.length) return 0;
+  const componentCounts = new Map();
+  bundle.product_ids.forEach((id) => componentCounts.set(id, (componentCounts.get(id) || 0) + 1));
+  let maximum = 99;
+  for (const [id, count] of componentCounts) {
+    const p = productById(id);
+    if (!p || p.available === false) return 0;
+    if (Number.isInteger(p.stock)) maximum = Math.min(maximum, Math.floor(Math.max(0, p.stock - cartUsedStock(id, excludedKey)) / count));
+  }
+  return Math.max(0, maximum);
+}
+function maxCartQuantity(item) {
+  if (!item) return 0;
+  const key = item.cartKey || (item.isBundle ? bundleKey(item.id) : item.id);
+  if (item.isBundle) return bundleMaxQuantity(item, key);
+  if (item.available === false || (Number.isInteger(item.stock) && item.stock <= 0)) return 0;
+  return Number.isInteger(item.stock) ? Math.min(99, Math.max(0, item.stock - cartUsedStock(item.id, key))) : 99;
+}
+function itemAvailable(item) {
+  return item?.isBundle ? bundleMaxQuantity(item) > 0 : stockAvailable(item);
+}
 const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const minPrice = () => Math.min(...products.map((p) => p.price));
 function persistCart() {
   try { localStorage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(cart))); } catch (_) {}
+}
+function trimCartToStock() {
+  for (const [key, quantity] of cart) {
+    const item = cartItemByKey(key);
+    if (!item) { cart.delete(key); continue; }
+    const maximum = maxCartQuantity(item);
+    if (maximum <= 0) cart.delete(key);
+    else if (quantity > maximum) cart.set(key, maximum);
+  }
 }
 function readStored(key, fallback = []) {
   try { const value = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(value) ? value : fallback; } catch (_) { return fallback; }
@@ -62,13 +125,24 @@ function bestTier(qty) {
   return usable.reduce((a, b) => (b.min > a.min ? b : a));
 }
 function unitPrice(p, qty) {
+  if (p?.isBundle) return Number(p.price) || 0;
   const tier = bestTier(qty);
   return tier ? tier.price : p.price;
 }
 // Total del carrito: cada línea usa el precio que corresponde a su cantidad
-const lineTotal = (id, qty) => unitPrice(productById(id), qty) * qty;
-const total = () => [...cart].reduce((sum, [id, qty]) => sum + lineTotal(id, qty), 0);
+const lineTotal = (id, qty) => {
+  const item = cartItemByKey(id);
+  return item ? unitPrice(item, qty) * qty : 0;
+};
+const subtotal = () => [...cart].reduce((sum, [id, qty]) => sum + lineTotal(id, qty), 0);
+const total = () => Math.max(0, subtotal() - couponDiscount);
 const itemCount = () => [...cart.values()].reduce((a, b) => a + b, 0);
+function clearAppliedCoupon() {
+  appliedCoupon = null;
+  couponDiscount = 0;
+  if ($("couponCode")?.nodeType) $("couponCode").value = "";
+  if ($("couponMsg")?.nodeType) $("couponMsg").textContent = "";
+}
 
 // Precio anterior tachado: solo si el precio de referencia está verificado.
 const refShown = (p) => Boolean(p.referencePrice) && p.referenceVerified === true;
@@ -120,7 +194,7 @@ setInterval(() => {
 }, 4000);
 
 // ===== Disponibilidad =====
-const availBadge = (p) => (p.available === false
+const availBadge = (p) => (!stockAvailable(p)
   ? `<span class="avail off"><i></i> Agotado</span>`
   : `<span class="avail"><i></i> Disponible</span>`);
 
@@ -137,6 +211,8 @@ function cardHTML(p) {
   const quickAttrs = 'data-quick="' + esc(p.id) + '" aria-haspopup="dialog"';
   const productUrl = new URL(`producto.html?id=${encodeURIComponent(p.id)}`, document.baseURI).href;
   const shareUrl = waLink(`Hola, te comparto ${p.name} por ${fmt.format(p.price)}: ${productUrl}`);
+  const qty = cart.get(p.id) || 0;
+  const canAdd = itemAvailable(p) && qty < maxCartQuantity(p);
   return `
     <article class="card" data-product-card="${esc(p.id)}">
       ${(p.images || []).length ? `<div class="card-img" role="group" tabindex="-1" ${quickAttrs} aria-label="Imágenes de ${esc(p.name)}">${slideshowHTML(p)}</div>` : `<div class="card-img card-ph" role="group" tabindex="-1" ${quickAttrs} aria-label="Vista rápida de ${esc(p.name)}"><span>${esc(p.tag)}</span></div>`}
@@ -144,13 +220,37 @@ function cardHTML(p) {
       <h3><a href="producto.html?id=${encodeURIComponent(p.id)}" ${quickAttrs}>${esc(p.name)}</a></h3>
       <div class="card-foot">
         ${priceHTML(p)}
-        <button class="add ${cart.has(p.id) ? "done" : ""}" data-add="${esc(p.id)}" ${p.available === false ? "disabled" : ""}>${cart.has(p.id) ? "En tu carrito ✓" : "Agregar"}</button>
+        <button class="add ${cart.has(p.id) ? "done" : ""}" data-add="${esc(p.id)}" ${canAdd ? "" : "disabled"}>${!itemAvailable(p) ? "Agotado" : cart.has(p.id) ? "En tu carrito ✓" : "Agregar"}</button>
       </div>
       <div class="card-links">
         <a class="details-link" href="producto.html?id=${encodeURIComponent(p.id)}" ${quickAttrs}>Ver detalles →</a>
         <a class="details-link" href="${shareUrl}" target="_blank" rel="noopener" data-wa-share="${esc(p.id)}">Compartir por WhatsApp</a>
       </div>
     </article>`;
+}
+
+function bundleCardHTML(bundle) {
+  const componentNames = (bundle.product_ids || []).map(productById).filter(Boolean);
+  const sumIsReal = componentNames.length === (bundle.product_ids || []).length && componentNames.length > 0 && componentNames.every((p) => Number.isFinite(Number(p.price)));
+  const componentSum = sumIsReal ? componentNames.reduce((sum, p) => sum + Number(p.price), 0) : null;
+  const canAdd = (cart.get(bundleKey(bundle.id)) || 0) < bundleMaxQuantity(bundle, bundleKey(bundle.id));
+  const available = bundleMaxQuantity(bundle) > 0;
+  const included = componentNames.map((p) => esc(p.name)).join(", ");
+  const image = bundle.image ? `<div class="card-img bundle-image"><img src="${esc(bundle.image)}" alt="${esc(bundle.name)}" loading="lazy"></div>` : `<div class="card-img card-ph"><span>Paquete</span></div>`;
+  return `<article class="card bundle-card" data-bundle-card="${esc(bundle.id)}">
+    ${image}<div class="card-meta"><span class="avail ${available ? "" : "off"}"><i></i> ${available ? "Disponible" : "Agotado"}</span><span class="tag">Paquete</span></div>
+    <h3>${esc(bundle.name)}</h3><p>${included}</p>
+    <div class="card-foot"><span class="price-wrap">${sumIsReal && componentSum > Number(bundle.price) ? `<s class="price-old">${fmt.format(componentSum)}</s>` : ""}<span class="price">${fmt.format(bundle.price)}</span></span>
+      <button type="button" class="add" data-add-bundle="${esc(bundle.id)}" ${canAdd ? "" : "disabled"}>${available ? "Agregar paquete" : "Agotado"}</button>
+    </div></article>`;
+}
+
+function renderBundles() {
+  const section = $("bundlesSection");
+  if (!section || !section.nodeType) return;
+  const visible = bundles.filter((bundle) => bundle.available !== false);
+  section.hidden = visible.length === 0;
+  $("bundlesGrid").innerHTML = visible.map(bundleCardHTML).join("");
 }
 
 function renderGrid() {
@@ -161,7 +261,7 @@ function renderGrid() {
 
 function renderBudget() {
   const matches = products.filter((p) => {
-    if (p.available === false) return false;
+    if (!itemAvailable(p)) return false;
     if (budget === "under300") return p.price < 300;
     if (budget === "300to600") return p.price >= 300 && p.price <= 600;
     if (budget === "over600") return p.price > 600;
@@ -210,7 +310,7 @@ function renderOffers() {
         <p>${esc(p.desc)}</p>
         <div class="card-foot">
           <span class="price-wrap">${ref ? `<s class="price-old">${fmt.format(ref)}</s>` : ""}<span class="price">${fmt.format(o.price)}</span></span>
-          <button class="add" data-add="${p.id}" ${p.available === false ? "disabled" : ""}>Agregar</button>
+          <button class="add" data-add="${p.id}" ${itemAvailable(p) ? "" : "disabled"}>Agregar</button>
         </div>
         <div class="card-links"><a class="details-link" href="${waLink(`Hola, Pods Store MX. Me interesa la oferta del ${p.name} (${fmt.format(o.price)}). ¿Hay disponibilidad?`)}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
       </article>`;
@@ -251,6 +351,16 @@ function updateWholesale() {
   $("whWa").href = waLink(`Hola, Pods Store MX. Quiero cotizar mayoreo: ${qty} × ${p.name}. Total estimado: ${fmt.format(subtotal)} MXN. ¿Me confirman disponibilidad?`);
 }
 
+function renderQuoteForm() {
+  const section = $("cotizacion-mayoreo");
+  const nav = $("quoteNav");
+  if (!section?.nodeType) return;
+  const enabled = Boolean(window.PSB?.ready);
+  section.hidden = !enabled;
+  nav.hidden = !enabled;
+  if (enabled) $("quoteProduct").innerHTML = products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+}
+
 function renderRefs() {
   $("refGrid").innerHTML = CONFIG.reviews.length
     ? CONFIG.reviews.map((r) => `
@@ -265,25 +375,31 @@ function renderRefs() {
 function renderCart() {
   $("cartCount").textContent = itemCount();
   const lines = [...cart].map(([id, qty]) => {
-    const p = productById(id);
+    const p = cartItemByKey(id);
     if (!p) return "";
     const unit = unitPrice(p, qty);
+    const included = p.isBundle ? `<small>Incluye: ${(p.product_ids || []).map(productById).filter(Boolean).map((product) => esc(product.name)).join(", ")}</small>` : "";
+    const labelId = esc(id);
     return `
       <div class="line">
         <div>
           <strong>${esc(p.name)}</strong>
+          ${included}
           <small>${fmt.format(unit)} c/u${unit < p.price ? " · precio de mayoreo" : ""}</small>
           <div class="qty">
-            <button data-dec="${id}" aria-label="Quitar uno">−</button>
+            <button data-dec="${labelId}" aria-label="Quitar uno">−</button>
             <span>${qty}</span>
-            <button data-inc="${id}" aria-label="Agregar uno">+</button>
-            <button class="remove" data-remove="${id}">Eliminar</button>
+            <button data-inc="${labelId}" aria-label="Agregar uno" ${qty >= maxCartQuantity(p) ? "disabled" : ""}>+</button>
+            <button class="remove" data-remove="${labelId}">Eliminar</button>
           </div>
         </div>
         <strong class="num">Subtotal: ${fmt.format(lineTotal(id, qty))}</strong>
       </div>`;
   });
   $("lines").innerHTML = lines.length ? lines.join("") : `<p class="empty">Tu carrito está vacío.<br>Agrega modelos desde el catálogo.</p>`;
+  $("discountRow").hidden = couponDiscount <= 0;
+  $("discountAmount").textContent = couponDiscount > 0 ? `−${fmt.format(couponDiscount)}` : "";
+  $("couponForm").hidden = !window.PSB?.ready;
   $("total").textContent = fmt.format(total());
   $("sendWa").setAttribute("aria-disabled", String(itemCount() === 0));
   $("sendWa").href = waLink(orderText());
@@ -296,12 +412,14 @@ function orderText() {
   let text = `Hola, ${CONFIG.brand}. Quiero realizar una compra.\n\nProductos:\n`;
   let usesWholesale = false;
   cart.forEach((qty, id) => {
-    const p = productById(id);
+    const p = cartItemByKey(id);
+    if (!p) return;
     const unit = unitPrice(p, qty);
-    if (unit < p.price) usesWholesale = true;
-    text += `- ${p.name} x${qty} (${fmt.format(unit)} c/u)\n`;
+    if (!p.isBundle && unit < p.price) usesWholesale = true;
+    text += `- ${p.isBundle ? "Paquete: " : ""}${p.name} x${qty} (${fmt.format(unit)} c/u)\n`;
   });
   text += `\nTotal estimado: ${fmt.format(total())} MXN.`;
+  if (appliedCoupon && couponDiscount > 0) text += `\nCupón ${appliedCoupon.code}: −${fmt.format(couponDiscount)}.`;
   if (wholesaleOn()) text += `\nModalidad: ${usesWholesale ? "mayoreo" : "menudeo"}.`;
   if (name) text += `\nNombre: ${name}`;
   if (zoneNote) text += `\nZona de entrega y nota: ${zoneNote}`;
@@ -313,10 +431,14 @@ function orderPayload() {
   return {
     customer_name: $("name").value.trim() || null,
     notes: $("note").value.trim() || null,
-    total: total(),
+    total: subtotal(),
+    coupon_code: appliedCoupon?.code || null,
     items: [...cart].map(([id, quantity]) => {
-      const p = productById(id);
-      return p ? { id: p.id, nombre: p.name, cantidad: quantity, precio: unitPrice(p, quantity) } : null;
+      const p = cartItemByKey(id);
+      if (!p) return null;
+      return p.isBundle
+        ? { id: p.id, tipo: "paquete", es_paquete: true, product_ids: p.product_ids, nombre: p.name, cantidad: quantity, precio: unitPrice(p, quantity) }
+        : { id: p.id, tipo: "producto", nombre: p.name, cantidad: quantity, precio: unitPrice(p, quantity) };
     }).filter(Boolean),
   };
 }
@@ -345,6 +467,7 @@ function refreshAll() {
   renderGrid();
   renderBudget();
   renderRecent();
+  renderBundles();
   renderOffers();
   initBackdrops();
   renderCart();
@@ -372,7 +495,7 @@ function openQuick(id, invoker) {
     <div class="quick-info"><p class="tag">${esc(p.tag)}</p><h2 id="quickTitle">${esc(p.name)}</h2>
       <div class="quick-price">${priceHTML(p)}</div><p class="desc">${esc(p.desc || "")}</p>
       <p>${availBadge(p)}</p><div class="quick-actions">
-        <button type="button" class="btn primary" data-add="${esc(p.id)}" ${p.available === false ? "disabled" : ""}>Agregar al carrito</button>
+        <button type="button" class="btn primary" data-add="${esc(p.id)}" ${itemAvailable(p) ? "" : "disabled"}>${itemAvailable(p) ? "Agregar al carrito" : "Agotado"}</button>
         <a class="btn ghost" href="${waLink(`Hola, te comparto ${p.name} por ${fmt.format(p.price)}: ${new URL(`producto.html?id=${encodeURIComponent(p.id)}`, document.baseURI).href}`)}" target="_blank" rel="noopener" data-wa-share="${esc(p.id)}">Compartir</a>
         <a class="details-link" href="producto.html?id=${encodeURIComponent(p.id)}">Ver ficha completa</a>
       </div>
@@ -425,15 +548,18 @@ $("filters").addEventListener("click", (e) => {
   refreshAll();
 });
 
-function addToCart(id, origin) {
-  const p = productById(id);
-  if (!p || p.available === false) return;
-  cart.set(id, (cart.get(id) || 0) + 1);
+function addToCart(id, origin, isBundle = false) {
+  const key = isBundle ? bundleKey(id) : id;
+  const item = cartItemByKey(key);
+  const quantity = cart.get(key) || 0;
+  if (!item || !itemAvailable(item) || quantity >= maxCartQuantity(item)) return;
+  clearAppliedCoupon();
+  cart.set(key, quantity + 1);
   persistCart();
   showConfetti(origin);
   if (window.PSB?.ready) PSB.trackEvent("cart_add", id);
   refreshAll();
-  toast(`${p.name} agregado al carrito`);
+  toast(`${item.name} agregado al carrito`);
 }
 
 ["grid", "budgetGrid", "recentGrid", "offersGrid"].forEach((id) => {
@@ -460,6 +586,11 @@ function addToCart(id, origin) {
       openQuick(quick.dataset.quick, quick);
     }
   });
+});
+
+$("bundlesGrid").addEventListener("click", (e) => {
+  const add = e.target.closest("[data-add-bundle]");
+  if (add) addToCart(add.dataset.addBundle, add, true);
 });
 
 $("quickView").addEventListener("click", (e) => {
@@ -509,7 +640,10 @@ $("lines").addEventListener("click", (e) => {
   const inc = e.target.closest("[data-inc]");
   const dec = e.target.closest("[data-dec]");
   const rm = e.target.closest("[data-remove]");
-  if (inc) cart.set(inc.dataset.inc, cart.get(inc.dataset.inc) + 1);
+  if (inc) {
+    const item = cartItemByKey(inc.dataset.inc);
+    if (item && cart.get(inc.dataset.inc) < maxCartQuantity(item)) cart.set(inc.dataset.inc, cart.get(inc.dataset.inc) + 1);
+  }
   if (dec) {
     const id = dec.dataset.dec;
     const qty = cart.get(id) - 1;
@@ -517,7 +651,7 @@ $("lines").addEventListener("click", (e) => {
     else cart.delete(id);
   }
   if (rm) cart.delete(rm.dataset.remove);
-  if (inc || dec || rm) { persistCart(); refreshAll(); }
+  if (inc || dec || rm) { clearAppliedCoupon(); persistCart(); refreshAll(); }
 });
 
 $("openCart").addEventListener("click", () => openCart(true));
@@ -548,10 +682,38 @@ $("sendWa").addEventListener("click", (e) => {
   }
 
   async function awaitOrderSave() {
-    await Promise.race([PSB.createOrder(payload), new Promise((resolve) => setTimeout(resolve, 2500))]);
-    if (popup) { if (!popup.closed) popup.location.href = destination; }
-    else location.href = destination;
+    toast("Validando existencias…");
+    const result = await PSB.createOrder(payload);
+    if (!result?.ok) {
+      if (popup && !popup.closed) popup.close();
+      const noStock = /existencias|disponible|stock/i.test(result?.error || "");
+      toast(noStock ? "Ya no hay piezas suficientes. Actualiza el carrito." : "No se pudo guardar el pedido. Intenta de nuevo.");
+      return;
+    }
+    const messageWithId = waLink(`${orderText()}\nNúmero de pedido: ${result.id}`);
+    if (popup) { if (!popup.closed) popup.location.href = messageWithId; }
+    else location.href = messageWithId;
   }
+});
+
+$("couponForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = $("couponCode").value.trim().toUpperCase();
+  const message = $("couponMsg");
+  if (!code || itemCount() === 0) { message.textContent = "Agrega productos y escribe un código."; return; }
+  if (!window.PSB?.ready) { message.textContent = "Los cupones requieren el backend configurado."; return; }
+  message.textContent = "Validando…";
+  const result = await PSB.quoteCoupon(code, subtotal());
+  if (!result?.valid) {
+    clearAppliedCoupon();
+    message.textContent = "El código no es válido, no aplica al monto o ya venció.";
+    renderCart();
+    return;
+  }
+  appliedCoupon = { code, discount: Number(result.discount) || 0 };
+  couponDiscount = Math.min(subtotal(), appliedCoupon.discount);
+  message.textContent = `Cupón ${code} aplicado.`;
+  refreshAll();
 });
 
 document.querySelectorAll("[data-budget]").forEach((button) => button.addEventListener("click", () => {
@@ -569,6 +731,32 @@ document.querySelectorAll("[data-mode]").forEach((btn) => {
   });
 });
 ["wh-model", "wh-qty"].forEach((id) => $(id).addEventListener("input", updateWholesale));
+
+$("quoteForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const data = new FormData(form);
+  const message = $("quoteMsg");
+  if (String(data.get("website") || "").trim()) {
+    message.textContent = "Recibimos tu solicitud.";
+    form.reset();
+    return;
+  }
+  if (!window.PSB?.ready) { message.textContent = "El formulario no está disponible en este momento."; return; }
+  const quote = {
+    name: String(data.get("name") || "").trim(),
+    company: String(data.get("company") || "").trim() || null,
+    whatsapp: String(data.get("whatsapp") || "").trim(),
+    city: String(data.get("city") || "").trim(),
+    product_id: String(data.get("product_id") || ""),
+    approximate_quantity: Number(data.get("approximate_quantity")),
+    comments: String(data.get("comments") || "").trim() || null,
+  };
+  message.textContent = "Enviando…";
+  const result = await PSB.submitQuote(quote);
+  message.textContent = result?.ok ? "Recibimos tu solicitud de cotización." : "No se pudo enviar. Intenta de nuevo más tarde.";
+  if (result?.ok) form.reset();
+});
 
 // ===== Comunidad de WhatsApp: el botón solo aparece con un enlace real =====
 const groupReady = !CONFIG.whatsappGroup.includes("REEMPLAZAR");
@@ -651,15 +839,23 @@ $("mejorasForm").addEventListener("submit", (e) => {
 
 renderRefs();
 renderWholesale();
+renderQuoteForm();
 refreshAll();
 if (window.PSB?.ready) {
-  PSB.fetchProducts().then((remoteProducts) => {
-    if (!remoteProducts?.length) return;
-    products = remoteProducts;
-    backendCatalogLoaded = true;
-    [...cart.keys()].forEach((id) => { if (!productById(id)) cart.delete(id); });
+  Promise.all([PSB.fetchProducts(), PSB.fetchBundles()]).then(([remoteProducts, remoteBundles]) => {
+    if (remoteProducts?.length) {
+      products = remoteProducts;
+      backendCatalogLoaded = true;
+    }
+    if (Array.isArray(remoteBundles)) bundles = remoteBundles;
+    trimCartToStock();
     persistCart();
     renderWholesale();
+    renderQuoteForm();
     refreshAll();
   });
+} else {
+  trimCartToStock();
+  persistCart();
+  refreshAll();
 }

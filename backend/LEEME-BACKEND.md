@@ -5,7 +5,9 @@ La web puede usar Supabase para reseñas, chat, pedidos y catálogo. Para activa
 ## 1. Crear el proyecto
 1. Entra a supabase.com, crea una cuenta y un proyecto nuevo (guarda la contraseña de la base de datos).
 2. Ve a **SQL Editor > New query**, pega el contenido de `backend/schema.sql` y dale **Run**.
-3. Ejecuta en orden las migraciones `backend/migrations/002_orders.sql` y `backend/migrations/003_products_events.sql`.
+3. Ejecuta, en orden, `backend/migrations/002_orders.sql`, `003_products_events.sql` y después `004_stock.sql` hasta `010_order_tracking.sql`.
+   Cada migración posterior agrega inventario, paquetes, cotizaciones, respuestas rápidas, ajustes del sitio, cupones y seguimiento.
+   El inventario que añade `004_stock.sql` inicia en cero; captura las existencias reales en el panel antes de aceptar pedidos.
 
 ## 2. Facebook para entrar al panel
 1. En developers.facebook.com crea una app (tipo *Consumer*) y copia el **App ID** y el **App Secret**.
@@ -41,11 +43,16 @@ La web puede usar Supabase para reseñas, chat, pedidos y catálogo. Para activa
 - Sin backend configurado, la web muestra solo las reseñas fijas y el chat con respuestas automáticas.
 
 ## Pedidos, catálogo y eventos
-- Los pedidos se guardan cuando el visitante pulsa **Confirmar por WhatsApp**. Si Supabase no responde, WhatsApp se abre de todos modos. El checkout sigue siendo por WhatsApp; la web no cobra.
-- `orders` permite insertar pedidos nuevos públicamente. La lectura y los cambios de estado quedan limitados a `is_admin()`.
+- Los pedidos se guardan mediante `create_order_with_stock` cuando el visitante pulsa **Confirmar por WhatsApp**. La función reserva inventario en una transacción; si faltan existencias o falla el guardado, el sitio muestra el error y no abre WhatsApp. El checkout sigue siendo por WhatsApp; la web no cobra.
+- La escritura pública de `orders` pasa por esa función. La lectura y los cambios de estado quedan limitados a `is_admin()`.
 - `products` permite lectura pública y escritura solo de administradores. `events` guarda únicamente el tipo de evento, producto y ruta; no guarda datos personales.
 - La portada conserva `js/config.js` como catálogo de respaldo si Supabase no está configurado, la tabla no está migrada o no tiene productos.
 - En `admin.html > Productos`, pulsa **Copiar productos faltantes desde config.js** para hacer la carga manual inicial. El botón no se ejecuta al abrir el sitio y no sobrescribe los IDs existentes.
+- En `admin.html > Paquetes`, crea cada paquete con IDs de productos existentes, precio e imagen opcional. En Supabase solo se agrega al carrito mientras sus componentes tengan existencias; en modo local, limita el paquete si sus productos declaran `stock` en `config.js`.
+- `Cotizaciones`, `Respuestas rápidas`, `Ajustes` y `Cupones` requieren las migraciones `006` a `009`. Las plantillas iniciales quedan vacías y el modo navideño se crea activado; no se crea un anuncio ni un cupón inicial.
+- Configura `CONFIG.siteUrl` en `js/config.js` con el dominio público para compartir fichas de producto. Mientras diga `REEMPLAZAR`, las etiquetas usan el origen actual.
+- `seguimiento.html` requiere `010_order_tracking.sql`; la función pública devuelve únicamente el estado y la fecha de vencimiento de garantía.
+- La PWA requiere publicar el sitio por HTTPS. El service worker guarda páginas, CSS y JavaScript, y deja las fotos fuera del caché.
 
 ## Función de avisos y protección contra spam
 1. Instala/inicia sesión en Supabase CLI y vincula el proyecto con `supabase link --project-ref TU-PROJECT-REF`. Luego, desde la raíz de este proyecto, ejecuta `supabase functions deploy notify`. `supabase/config.toml` apunta a `backend/functions/notify/index.ts` y desactiva la verificación JWT para que los webhooks puedan llamar la función; la función valida por separado las solicitudes del navegador y el secreto de webhook. La función valida las reseñas con `TURNSTILE_SECRET_KEY` y usa la clave `service_role` solo en el entorno de Supabase.

@@ -56,32 +56,77 @@ window.PSB = (function () {
     if (!client) return null;
     try {
       const { data, error } = await client.from("products")
-        .select("id, name, tag, price, reference_price, reference_verified, desc, images, available, offer_until, sort, bestseller, newest")
+        .select("id, name, tag, price, reference_price, reference_verified, desc, images, available, offer_until, sort, bestseller, newest, stock")
         .order("sort", { ascending: true });
       if (error || !data?.length) return null;
       return data.map((p) => ({
         id: p.id, name: p.name, tag: p.tag || "", price: Number(p.price),
         referencePrice: p.reference_price == null ? null : Number(p.reference_price),
         referenceVerified: p.reference_verified === true, desc: p.desc || "",
-        images: Array.isArray(p.images) ? p.images : [], available: p.available !== false,
+        images: Array.isArray(p.images) ? p.images : [], available: p.available !== false, stock: Number(p.stock),
         offerUntil: p.offer_until || null, sort: Number(p.sort) || 0,
         bestseller: p.bestseller === true, newest: p.newest === true,
       })).filter((p) => p.id && Number.isFinite(p.price));
     } catch (_) { return null; }
   }
 
+  async function fetchBundles() {
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from("bundles").select("id,name,product_ids,price,image,available,sort").order("sort", { ascending: true });
+      if (error) return null;
+      return (data || []).map((bundle) => ({
+        id: bundle.id, name: bundle.name, product_ids: Array.isArray(bundle.product_ids) ? bundle.product_ids : [],
+        price: Number(bundle.price), image: bundle.image || "", available: bundle.available !== false, sort: Number(bundle.sort) || 0,
+      })).filter((bundle) => bundle.id && Number.isFinite(bundle.price));
+    } catch (_) { return null; }
+  }
+
   async function createOrder(order) {
     if (!client) return { ok: false };
     try {
-      const { error } = await client.from("orders").insert({
-        customer_name: order.customer_name || null,
-        items: order.items,
-        total: order.total,
-        status: "nuevo",
-        notes: order.notes || null,
+      const { data, error } = await client.rpc("create_order_with_stock", {
+        p_customer_name: order.customer_name || null,
+        p_items: order.items,
+        p_total: order.total,
+        p_notes: order.notes || null,
+        p_coupon_code: order.coupon_code || null,
       });
+      return error ? { ok: false, error: error.message } : { ok: true, id: data };
+    } catch (error) { return { ok: false, error: error.message }; }
+  }
+
+  async function submitQuote(quote) {
+    if (!client) return { ok: false };
+    try {
+      const { error } = await client.from("quotes").insert({ ...quote, status: "nueva" });
       return error ? { ok: false } : { ok: true };
     } catch (_) { return { ok: false }; }
+  }
+
+  async function quoteCoupon(code, subtotal) {
+    if (!client) return { valid: false };
+    try {
+      const { data, error } = await client.rpc("quote_coupon", { p_code: code, p_subtotal: subtotal });
+      return error || !data ? { valid: false } : data;
+    } catch (_) { return { valid: false }; }
+  }
+
+  async function siteSettings() {
+    if (!client) return null;
+    try {
+      const { data, error } = await client.from("site_settings").select("key,value");
+      if (error) return null;
+      return Object.fromEntries((data || []).map((row) => [row.key, row.value]));
+    } catch (_) { return null; }
+  }
+
+  async function trackOrder(id) {
+    if (!client) return null;
+    try {
+      const { data, error } = await client.rpc("track_order", { p_order_id: id });
+      return error ? null : Array.isArray(data) ? data[0] || null : data || null;
+    } catch (_) { return null; }
   }
 
   async function trackEvent(type, productId = null, path = location.pathname) {
@@ -113,5 +158,5 @@ window.PSB = (function () {
     } catch (_) { return []; }
   }
 
-  return { ready, photoUrl, approvedReviews, submitReview, fetchProducts, createOrder, trackEvent, sendChat, fetchChat };
+  return { ready, photoUrl, approvedReviews, submitReview, fetchProducts, fetchBundles, createOrder, submitQuote, quoteCoupon, siteSettings, trackOrder, trackEvent, sendChat, fetchChat };
 })();

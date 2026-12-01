@@ -2148,6 +2148,50 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .confetti-burst i, .main-img img { animation: none !important; transition: none !important; }
 }
+
+/* Cotizaciones sin precios, cupones y seguimiento de pedidos. */
+.quote-form { max-width: 760px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quote-form label:nth-last-of-type(2), .quote-form button, .quote-form .review-msg { grid-column: 1 / -1; }
+.quote-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.coupon-form { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); font-size: 13px; }
+.coupon-form > div { display: flex; gap: 8px; min-width: 0; }
+.coupon-form input { flex: 1; min-width: 0; width: 100%; font: inherit; color: var(--ink); background: #171717; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; text-transform: uppercase; }
+.coupon-form .btn { flex: 0 0 auto; }
+.coupon-msg { min-height: 1.2em; margin: 0; overflow-wrap: anywhere; }
+.coupon-discount { display: flex; justify-content: space-between; gap: 12px; color: var(--xmas-gold); margin: 8px 0; }
+.wholesale-quote-section { padding-block: clamp(42px, 7vw, 84px); }
+.bundles-section { padding-block: clamp(36px, 6vw, 72px); }
+.bundle-card > p { overflow-wrap: anywhere; }
+.tracking-main { min-height: 65vh; max-width: 760px; padding-block: clamp(42px, 8vw, 88px); }
+.tracking-main h1 { font-size: clamp(30px, 6vw, 52px); overflow-wrap: anywhere; }
+.tracking-form { display: grid; gap: 10px; max-width: 520px; margin: 24px 0; }
+.tracking-form label { color: var(--muted); }
+.tracking-form input { min-width: 0; width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #171717; color: var(--ink); font: inherit; }
+.tracking-result { max-width: 520px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; overflow-wrap: anywhere; }
+.tracking-result p { margin: 6px 0; }
+.site-announcement { position: relative; z-index: 5; padding: 10px 16px; text-align: center; overflow-wrap: anywhere; color: #fff; background: #26445f; border-bottom: 1px solid rgba(255,255,255,.2); }
+.site-announcement a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+html.holiday-off { --accent: #3d72a4; --xmas-green: #416789; --xmas-gold: #bfd0df; }
+html.holiday-off body::before, html.holiday-off .snow, html.holiday-off .xmas-bar { display: none !important; }
+.product-edit-card input[type=number] { max-width: 100%; }
+.editor-form { width: 100%; max-width: 760px; margin: 14px 0 22px; }
+.editor-form input:not([type=checkbox]), .editor-form textarea, .editor-form select, .quick-reply-card input, .quick-reply-card textarea, #quotesList select {
+  width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: #171717;
+  border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+}
+.editor-form textarea, .quick-reply-card textarea { resize: vertical; }
+.editor-form .adm-check { color: var(--muted); }
+.quick-replies-admin { margin-bottom: 22px; }
+.quick-replies-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.quick-reply-card { min-width: 0; }
+.quick-reply-card .btn { width: 100%; }
+.adm-stat { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .quote-form { grid-template-columns: minmax(0, 1fr); }
+  .quote-form label, .quote-form button, .quote-form .review-msg { grid-column: 1; }
+  .coupon-form > div { flex-wrap: wrap; }
+  .coupon-form .btn { flex: 1 1 110px; }
+}
 .adm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0 28px; }
 .adm-stat { min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 6px; }
 .adm-stat span { color: var(--muted); font-size: 14px; }

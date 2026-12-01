@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=4">
   <link rel="stylesheet" href="css/shop.css?v=4">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="admin-page">
   <main class="admin wrap">
@@ -30,6 +31,10 @@
         <button type="button" data-tab="summary" aria-pressed="true">Resumen</button>
         <button type="button" data-tab="orders" aria-pressed="false">Pedidos</button>
         <button type="button" data-tab="products" aria-pressed="false">Productos</button>
+        <button type="button" data-tab="bundles" aria-pressed="false">Paquetes</button>
+        <button type="button" data-tab="quotes" aria-pressed="false">Cotizaciones</button>
+        <button type="button" data-tab="coupons" aria-pressed="false">Cupones</button>
+        <button type="button" data-tab="settings" aria-pressed="false">Ajustes</button>
         <button type="button" data-tab="reviews" aria-pressed="false">Reseñas pendientes <span id="pendCount"></span></button>
         <button type="button" data-tab="chats" aria-pressed="false">Chats</button>
       </nav>
@@ -38,9 +43,15 @@
         <div class="adm-stats">
           <article class="adm-stat"><span>Eventos últimos 7 días</span><strong id="events7">—</strong></article>
           <article class="adm-stat"><span>Eventos últimos 30 días</span><strong id="events30">—</strong></article>
+          <article class="adm-stat"><span>Ventas del mes</span><strong id="salesMonth">—</strong></article>
+          <article class="adm-stat"><span>Pedidos del mes</span><strong id="ordersMonth">—</strong></article>
+          <article class="adm-stat"><span>Ticket promedio</span><strong id="averageTicket">—</strong></article>
+          <article class="adm-stat"><span>Clics a WhatsApp · últimos 30 días</span><strong id="whatsappClicks">—</strong></article>
         </div>
         <h2>5 productos más vistos · últimos 30 días</h2>
         <ol class="adm-top-products" id="topProducts"><li class="adm-empty">Cargando resumen…</li></ol>
+        <h2>5 productos más vendidos del mes</h2>
+        <ol class="adm-top-products" id="bestSelling"><li class="adm-empty">Cargando resumen…</li></ol>
       </section>
 
       <section id="tab-orders" class="adm-tab" hidden>
@@ -58,11 +69,69 @@
         <div class="adm-list" id="productsList"></div>
       </section>
 
+      <section id="tab-bundles" class="adm-tab" hidden>
+        <h2>Paquetes</h2>
+        <form class="adm-card editor-form" id="bundleForm">
+          <input name="id" placeholder="ID del paquete (letras, números y guiones)" required pattern="[a-z0-9_-]{1,80}" aria-label="ID del paquete">
+          <input name="name" placeholder="Nombre del paquete" required maxlength="120" aria-label="Nombre del paquete">
+          <label>Productos incluidos (IDs separados por coma)<input name="product_ids" required aria-label="IDs de los productos incluidos"></label>
+          <label>Precio del paquete (MXN)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label>Imagen (ruta o URL)<input name="image" maxlength="500"></label>
+          <label>Orden<input name="sort" type="number" step="1" value="0"></label>
+          <label class="adm-check"><input name="available" type="checkbox" checked> Disponible</label>
+          <button class="btn primary" type="submit">Guardar paquete</button>
+          <button class="btn ghost" type="reset">Limpiar formulario</button>
+          <small class="adm-save-msg" id="bundleMsg" role="status"></small>
+        </form>
+        <div class="adm-list" id="bundlesList"></div>
+      </section>
+
+      <section id="tab-quotes" class="adm-tab" hidden>
+        <h2>Cotizaciones de mayoreo</h2>
+        <div class="adm-list" id="quotesList"></div>
+      </section>
+
+      <section id="tab-coupons" class="adm-tab" hidden>
+        <h2>Cupones</h2>
+        <form class="adm-card editor-form" id="couponForm">
+          <label>Código<input name="code" required maxlength="40" pattern="[A-Za-z0-9_-]+"></label>
+          <label>Tipo<select name="type"><option value="percent">Porcentaje</option><option value="fixed">Monto fijo</option></select></label>
+          <label>Valor<input name="value" type="number" min="0.01" step="0.01" required></label>
+          <label>Válido desde<input name="valid_from" type="date"></label>
+          <label>Válido hasta<input name="valid_until" type="date"></label>
+          <label>Máximo de usos<input name="max_uses" type="number" min="0" step="1" placeholder="Sin límite"></label>
+          <button class="btn primary" type="submit">Guardar cupón</button>
+          <small class="adm-save-msg" id="couponMsg" role="status"></small>
+        </form>
+        <div class="adm-list" id="couponsList"></div>
+      </section>
+
+      <section id="tab-settings" class="adm-tab" hidden>
+        <h2>Anuncio del sitio</h2>
+        <form class="adm-card editor-form" id="announcementForm">
+          <label class="adm-check"><input name="enabled" type="checkbox"> Mostrar anuncio</label>
+          <label>Texto<input name="text" maxlength="240"></label>
+          <label>Enlace (opcional)<input name="link" maxlength="500" type="url"></label>
+          <button class="btn primary" type="submit">Guardar anuncio</button>
+          <small class="adm-save-msg" id="announcementMsg" role="status"></small>
+        </form>
+        <h2>Modo navideño</h2>
+        <form class="adm-card editor-form" id="holidayForm">
+          <label class="adm-check"><input name="enabled" type="checkbox" checked> Activar nieve, contador y colores festivos</label>
+          <button class="btn primary" type="submit">Guardar modo</button>
+          <small class="adm-save-msg" id="holidayMsg" role="status"></small>
+        </form>
+      </section>
+
       <section id="tab-reviews" class="adm-tab" hidden>
         <div class="adm-list" id="pending"></div>
       </section>
 
       <section id="tab-chats" class="adm-tab" hidden>
+        <div class="quick-replies-admin">
+          <div class="adm-orders-head"><h2>Respuestas rápidas</h2><button class="btn ghost" type="button" id="addQuickReply">Agregar plantilla</button></div>
+          <div class="quick-replies-list" id="quickRepliesList"></div>
+        </div>
         <div class="chat-layout">
           <ul class="chat-list" id="chatList"></ul>
           <div class="chat-thread">
@@ -81,5 +150,6 @@
   <script src="js/config.js?v=4"></script>
   <script src="backend/migrations/import-products.js?v=1"></script>
   <script src="js/admin.js?v=4"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>

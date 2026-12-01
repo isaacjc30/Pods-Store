@@ -22,7 +22,7 @@ function rememberProduct(id) {
 }
 
 function availLabel(p) {
-  return p.available === false
+  return p.available === false || (Number.isInteger(p.stock) && p.stock <= 0)
     ? `<span class="avail off"><i></i> Agotado</span>`
     : `<span class="avail"><i></i> Disponible</span>`;
 }
@@ -30,6 +30,7 @@ function availLabel(p) {
 function render() {
   document.title = `${product.name} | ${CONFIG.brand}`;
   $("crumbName").textContent = product.name;
+  updateShareMetadata();
   const images = product.images || [];
   const thumbs = images
     .map((src, i) => `<button class="thumb ${i === 0 ? "on" : ""}" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>`)
@@ -86,11 +87,38 @@ function render() {
 
 function updateBuyLink() {
   const qty = Number($("qty").value);
+  const available = product.available !== false && !(Number.isInteger(product.stock) && product.stock <= 0);
   const text = `Hola, ${CONFIG.brand}. Quiero comprar ${qty} × ${product.name} (${fmt.format(product.price * qty)} MXN). ¿Hay disponibilidad?`;
-  $("buyWa").href = waLink(text);
+  $("buyWa").href = available ? waLink(text) : "#";
+  $("buyWa").textContent = available ? "Consultar por WhatsApp" : "Agotado";
+  $("buyWa").setAttribute("aria-disabled", String(!available));
   $("shareWa").href = waLink(`Hola, te comparto ${product.name} por ${fmt.format(product.price)}: ${location.href}`);
   $("shareWa").dataset.waShare = product.id;
-  if (product.available === false) $("buyWa").setAttribute("aria-disabled", "true");
+}
+
+function updateShareMetadata() {
+  const base = CONFIG.siteUrl && !/REEMPLAZAR/i.test(CONFIG.siteUrl)
+    ? `${CONFIG.siteUrl.replace(/\/+$/, "")}/`
+    : document.baseURI;
+  const url = new URL(`producto.html?id=${encodeURIComponent(product.id)}`, base).href;
+  const title = `${product.name} | ${fmt.format(product.price)} | ${CONFIG.brand}`;
+  const description = `${product.name} · ${fmt.format(product.price)} MXN`;
+  const image = product.images?.[0] ? absUrl(product.images[0]) : "";
+  document.title = `${product.name} | ${CONFIG.brand}`;
+  const setMeta = (selector, value) => {
+    const element = document.querySelector(selector);
+    if (!element) return;
+    if (value) element.setAttribute("content", value);
+    else element.removeAttribute("content");
+  };
+  setMeta('meta[property="og:title"]', title);
+  setMeta('meta[property="og:description"]', description);
+  setMeta('meta[property="og:url"]', url);
+  setMeta('meta[property="og:image"]', image);
+  setMeta('meta[name="twitter:title"]', title);
+  setMeta('meta[name="twitter:description"]', description);
+  setMeta('meta[name="twitter:image"]', image);
+  setMeta('meta[name="description"]', description);
 }
 
 function setMain(i) {
@@ -111,7 +139,8 @@ document.addEventListener("click", (e) => {
   if (thumb) setMain(Number(thumb.dataset.i));
 
   if (e.target.id === "plus") {
-    $("qty").value = Math.min(10, Number($("qty").value) + 1);
+    const max = Number.isInteger(product.stock) ? Math.min(10, product.stock) : 10;
+    $("qty").value = Math.min(max, Number($("qty").value) + 1);
     updateBuyLink();
   }
   if (e.target.id === "minus") {
@@ -126,6 +155,7 @@ document.addEventListener("click", (e) => {
       .then(() => ($("copyNote").textContent = "Enlace copiado."))
       .catch(() => ($("copyNote").textContent = "Selecciona la barra de direcciones para copiar el enlace."));
   }
+  if (e.target.closest("#buyWa") && $("buyWa").getAttribute("aria-disabled") === "true") e.preventDefault();
 });
 
 let swipeStartX = null;

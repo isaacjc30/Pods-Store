@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#121212">
+  <title>Seguimiento de pedido | Pods Store MX</title>
+  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/shop.css?v=4">
+  <link rel="icon" type="image/png" href="img/products/favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="xmas-bar" role="note"><span data-holiday></span></div>
+  <header class="site-header top">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img class="logo" src="img/products/logo-navidad.jpg" alt="" width="40" height="40">Pods Store MX</a>
+      <nav class="links" aria-label="Principal"><a href="index.html#catalogo">Modelos</a><a href="index.html#contacto">Contacto</a></nav>
+      <a class="cart-btn" data-wa href="#" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </header>
+  <main class="wrap tracking-main">
+    <p class="eyebrow">Consulta de pedido</p>
+    <h1>Seguimiento de pedido</h1>
+    <p>Escribe el número UUID de tu pedido para consultar su estado y la fecha de vencimiento de garantía registrada.</p>
+    <form id="trackingForm" class="tracking-form">
+      <label for="orderId">Número de pedido</label>
+      <input id="orderId" name="order_id" required maxlength="36" placeholder="UUID del pedido" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Consultar</button>
+    </form>
+    <p id="trackingMessage" class="review-msg" role="status" aria-live="polite"></p>
+    <section id="trackingResult" class="tracking-result" aria-live="polite" hidden>
+      <p><strong>Estado:</strong> <span id="trackingStatus"></span></p>
+      <p><strong>Garantía hasta:</strong> <span id="trackingWarranty"></span></p>
+    </section>
+    <p><a href="index.html">Volver a la tienda</a></p>
+  </main>
+  <script src="js/snow.js"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/backend.js?v=4"></script>
+  <script src="js/site.js?v=4"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
