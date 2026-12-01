@@ -4,7 +4,7 @@ const CACHE_NAME = "pods-store-static-v1";
 const PRECACHE = [
   "index.html", "producto.html", "garantia.html", "privacidad.html", "terminos.html", "seguimiento.html", "admin.html",
   "css/styles.css", "css/shop.css",
-  "js/config.js", "js/app.js", "js/backend.js", "js/admin.js", "js/product.js", "js/site.js", "js/snow.js", "js/reviews.js", "js/tracking.js", "js/pwa.js",
+  "js/config.js", "js/app.js", "js/backend.js", "js/admin.js", "js/product.js", "js/site.js", "js/snow.js", "js/holiday-banner.js", "js/reviews.js", "js/tracking.js", "js/pwa.js",
   "backend/migrations/import-products.js", "manifest.webmanifest",
 ];
 

@@ -9,27 +9,6 @@ window.onbeforeunload = function () {
 
 
 (() => {
-  const holiday = document.querySelector("[data-holiday]");
-  const holidayBar = document.querySelector(".xmas-bar");
-  const applyHolidayMode = (enabled) => {
-    document.documentElement.classList.toggle("holiday-off", !enabled);
-    if (holidayBar) holidayBar.hidden = !enabled;
-    window.setHolidaySnow?.(enabled);
-    if (!enabled || !holidayBar || !holiday || typeof CONFIG === "undefined") return;
-    holidayBar.hidden = false;
-    holiday.textContent = CONFIG.holiday?.text || "";
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const christmas = new Date(now.getFullYear(), 11, 25);
-    if (now > christmas) {
-      holidayBar.hidden = true;
-    } else {
-      const days = Math.ceil((christmas - now) / 86400000);
-      holiday.textContent = `${days} ${days === 1 ? "día" : "días"} para Navidad · ${CONFIG.holiday?.text || ""} · Último pedido para entrega antes del 25`;
-    }
-  };
-  applyHolidayMode(true);
-
   function renderAnnouncement(value) {
     document.querySelector(".site-announcement")?.remove();
     if (!value || value.enabled !== true || !String(value.text || "").trim()) return;
@@ -55,39 +34,8 @@ window.onbeforeunload = function () {
 
   if (window.PSB?.ready) {
     PSB.siteSettings().then((settings) => {
-      if (!settings) return;
-      const holidayValue = settings.holiday_mode;
-      const holidayEnabled = typeof holidayValue === "boolean"
-        ? holidayValue
-        : holidayValue && typeof holidayValue.enabled === "boolean" ? holidayValue.enabled : true;
-      applyHolidayMode(holidayEnabled);
-      renderAnnouncement(settings.announcement);
-    });
-  }
-
-  const socialBar = document.querySelector(".xmas-bar");
-  const socialIcons = {
-    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" class="icon-fill"/></svg>',
-    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-fill" d="M13.4 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.2v3h2.8v8z"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-fill" d="M19.6 7.2a6.4 6.4 0 0 1-4.1-1.5v8.1a5.8 5.8 0 1 1-5-5.8v3.1a2.8 2.8 0 1 0 2 2.7V2.5h3a6.3 6.3 0 0 0 4.1 3.4z"/></svg>',
-  };
-  if (socialBar && typeof CONFIG !== "undefined" && CONFIG.social) {
-    const group = document.createElement("nav");
-    group.className = "header-social";
-    group.setAttribute("aria-label", "Redes sociales");
-    Object.entries(socialIcons).forEach(([name, icon]) => {
-      const url = CONFIG.social[name];
-      if (!url) return;
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", name[0].toUpperCase() + name.slice(1));
-      link.title = name[0].toUpperCase() + name.slice(1);
-      link.innerHTML = icon;
-      group.appendChild(link);
-    });
-    if (group.childElementCount) socialBar.appendChild(group);
+      renderAnnouncement(settings?.announcement);
+    }).catch((error) => console.error("No se pudo leer el anuncio del sitio:", error));
   }
 
   let dismissed = false;

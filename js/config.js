@@ -20,7 +20,7 @@ const photos = (id) => (PHOTO_FILES[id] || []).map((f) => `img/products/${f}`);
 const CONFIG = {
   brand: "Pods Store MX",
   // Dominio público para etiquetas al compartir. Sustituye REEMPLAZAR al publicar.
-  siteUrl: "https://REEMPLAZAR.example",
+  siteUrl: "https://podsstoremxx.netlify.app/",
 
   // Texto exacto de la barra superior.
   holiday: { text: "Feliz Navidad y Próspero Año Nuevo" },
@@ -52,16 +52,6 @@ const CONFIG = {
   // enabled: false = la sección NO se muestra al público.
   // price: null = precio pendiente de confirmar (no se aplica ni se muestra).
   // EDITABLE: cuando confir
-
-  // Ofertas. Solo muestra un precio anterior si referenceVerified es true.
-  // Cada oferta debe coincidir con el precio y la referencia del producto correspondiente.
-  offers: [
-    { productId: "max", label: "Oferta", price: 2499, reference: 2999, referenceVerified: true },
-    { productId: "meta", label: "Oferta", price: 2499, reference: 2999, referenceVerified: true },
-    { productId: "series-11-nike", label: "Oferta", price: 599, reference: 799, referenceVerified: true },
-    { productId: "ultra-3", label: "Oferta", price: 799, reference: 999, referenceVerified: true },
-    { productId: "ultra-2", label: "Oferta", price: 799, reference: 999, referenceVerified: true },
-  ],
 
   // Datos legales para el aviso de privacidad. Completar antes de publicar.
   legal: {

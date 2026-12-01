@@ -11,8 +11,10 @@
   <link rel="stylesheet" href="css/styles.css?v=4">
   <link rel="stylesheet" href="css/shop.css?v=4">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="img/products/favicon.png">
 </head>
 <body class="admin-page">
+  <div class="xmas-bar" role="note"><span data-holiday>Feliz Navidad y próspero año nuevo</span><span class="holiday-countdown" data-holiday-countdown aria-live="off"></span></div>
   <main class="admin wrap">
     <header class="adm-head">
       <div>
@@ -27,6 +29,11 @@
     <p class="adm-status" id="status" role="status">Cargando…</p>
 
     <section id="panel" hidden>
+      <section id="firstSteps" class="first-steps" hidden aria-labelledby="firstStepsTitle">
+        <h2 id="firstStepsTitle">Primeros pasos</h2>
+        <p>Estas tareas se marcan cuando los datos y tu confirmación muestran que ya están listas.</p>
+        <ul id="firstStepsList" class="first-steps-list"></ul>
+      </section>
       <nav class="adm-tabs" aria-label="Secciones">
         <button type="button" data-tab="summary" aria-pressed="true">Resumen</button>
         <button type="button" data-tab="orders" aria-pressed="false">Pedidos</button>
@@ -40,6 +47,11 @@
       </nav>
 
       <section id="tab-summary" class="adm-tab">
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Aquí ves cómo va la tienda: ventas del mes, cuántos pedidos hay, el ticket promedio, los productos más vendidos y cuántas personas llegaron a WhatsApp desde la web en los últimos 30 días. Si no hay datos todavía, verás un mensaje vacío en lugar de números.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Revisar las ventas y pedidos del mes.</li><li>Ver los productos más vendidos y los clics a WhatsApp.</li></ul>
+          <h3>Qué pasa en la web</h3><p>Esta pestaña solo muestra datos; no cambia lo que ve el cliente.</p>
+        </div></details>
         <div class="adm-stats">
           <article class="adm-stat"><span>Eventos últimos 7 días</span><strong id="events7">—</strong></article>
           <article class="adm-stat"><span>Eventos últimos 30 días</span><strong id="events30">—</strong></article>
@@ -55,6 +67,11 @@
       </section>
 
       <section id="tab-orders" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Cada vez que un cliente confirma su compra por WhatsApp, el pedido se guarda aquí. Puedes cambiar su estado: nuevo, confirmado, entregado o cancelado. Al marcarlo como entregado, la garantía se calcula sola a partir de la fecha de entrega. Usa el buscador para encontrar un pedido por nombre o número.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Buscar pedidos por nombre o número.</li><li>Cambiar el estado y revisar la garantía.</li></ul>
+          <h3>Qué pasa en la web</h3><p>El estado y la fecha de garantía se actualizan para el seguimiento del pedido.</p>
+        </div></details>
         <div class="adm-orders-head"><h2>Pedidos</h2><strong id="monthTotal">Total del mes: —</strong></div>
         <label class="adm-search">Buscar pedido por nombre o número
           <input id="orderSearch" type="search" autocomplete="off" placeholder="Nombre o UUID del pedido">
@@ -63,6 +80,11 @@
       </section>
 
       <section id="tab-products" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Aquí editas lo que se vende: precio, piezas disponibles, descripción y si aparece en Ofertas. Si un producto tiene precio de referencia mayor que su precio actual, aparece solo en Ofertas. Si las piezas llegan a cero, aparece como agotado. Si el botón 'Copiar productos faltantes' no está disponible, es porque la tienda ya tiene todos sus productos.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Actualizar precios, existencias y descripciones.</li><li>Copiar productos que aún no estén en la tienda.</li></ul>
+          <h3>Qué pasa en la web</h3><p>Los cambios actualizan el catálogo, el inventario y las Ofertas.</p>
+        </div></details>
         <div class="adm-products-head"><div><h2>Productos</h2><p class="adm-empty">La copia desde config.js agrega solo los productos faltantes.</p></div>
           <button type="button" class="btn ghost" id="importProducts">Copiar productos faltantes desde config.js</button>
         </div>
@@ -70,6 +92,11 @@
       </section>
 
       <section id="tab-bundles" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Combos con un precio fijo, por ejemplo un par de audífonos con su cargador. Aparecen en el catálogo como una tarjeta propia. Para crear uno, elige los productos que lo forman y escribe el precio final.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Crear y editar paquetes, su precio y disponibilidad.</li><li>Elegir los productos incluidos y el orden en el catálogo.</li></ul>
+          <h3>Qué pasa en la web</h3><p>El paquete aparece en el catálogo como un solo artículo con su precio final.</p>
+        </div></details>
         <h2>Paquetes</h2>
         <form class="adm-card editor-form" id="bundleForm">
           <input name="id" placeholder="ID del paquete (letras, números y guiones)" required pattern="[a-z0-9_-]{1,80}" aria-label="ID del paquete">
@@ -87,11 +114,21 @@
       </section>
 
       <section id="tab-quotes" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Solicitudes de personas que quieren precios de mayoreo. Estas solicitudes no se publican en la web. Marca cada una como nueva, contactada o cerrada cuando la atiendas.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Leer los datos y comentarios de cada solicitud.</li><li>Actualizar su estado de atención.</li></ul>
+          <h3>Qué pasa en la web</h3><p>Las cotizaciones siguen siendo privadas; solo cambia el estado que ves en el panel.</p>
+        </div></details>
         <h2>Cotizaciones de mayoreo</h2>
         <div class="adm-list" id="quotesList"></div>
       </section>
 
       <section id="tab-coupons" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Códigos de descuento que el cliente escribe en el carrito. Puedes elegir porcentaje o monto fijo, fecha de inicio y fin, y un límite de usos. Un cupón vencido o agotado ya no funciona.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Crear, editar y eliminar códigos.</li><li>Definir el descuento, las fechas y el límite de usos.</li></ul>
+          <h3>Qué pasa en la web</h3><p>El carrito acepta los códigos vigentes y muestra el descuento antes de confirmar por WhatsApp.</p>
+        </div></details>
         <h2>Cupones</h2>
         <form class="adm-card editor-form" id="couponForm">
           <label>Código<input name="code" required maxlength="40" pattern="[A-Za-z0-9_-]+"></label>
@@ -107,7 +144,13 @@
       </section>
 
       <section id="tab-settings" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Dos cosas: el anuncio de arriba de la página (texto y enlace opcionales, con un interruptor para mostrarlo u ocultarlo) y el modo navideño (nieve, contador y colores festivos). Si apagas el modo navideño, la nieve y el contador desaparecen.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Escribir y mostrar u ocultar el anuncio.</li><li>Activar o apagar el modo navideño.</li></ul>
+          <h3>Qué pasa en la web</h3><p>El anuncio aparece arriba del sitio y el modo navideño controla la nieve, el contador y los colores.</p>
+        </div></details>
         <h2>Anuncio del sitio</h2>
+        <p id="announcementEmpty" class="adm-empty" hidden>Aún no hay un anuncio configurado. Escribe el texto y guárdalo para prepararlo.</p>
         <form class="adm-card editor-form" id="announcementForm">
           <label class="adm-check"><input name="enabled" type="checkbox"> Mostrar anuncio</label>
           <label>Texto<input name="text" maxlength="240"></label>
@@ -124,11 +167,26 @@
       </section>
 
       <section id="tab-reviews" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Aquí llegan las reseñas que escriben los clientes. Ninguna se publica sin tu aprobación. Aprobarla hace que aparezca en la web; rechazarla la descarta.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Leer las reseñas pendientes.</li><li>Aprobarlas para publicarlas o rechazarlas.</li></ul>
+          <h3>Qué pasa en la web</h3><p>Solo las reseñas aprobadas aparecen en el sitio.</p>
+        </div></details>
         <div class="adm-list" id="pending"></div>
       </section>
 
       <section id="tab-chats" class="adm-tab" hidden>
+        <details class="adm-help"><summary>Ayuda de esta pestaña</summary><div class="adm-help-content">
+          <h3>Qué es</h3><p>Aquí ves las conversaciones de los visitantes que escriben en el chat de la web. Eliges una, escribes tu respuesta y aparece en su chat en unos segundos. Las respuestas rápidas guardadas te sirven para contestar más rápido.</p>
+          <h3>Qué puedo hacer aquí</h3><ul><li>Elegir una conversación y responderle al visitante.</li><li>Usar una respuesta rápida para llenar el campo.</li></ul>
+          <h3>Qué pasa en la web</h3><p>Tu respuesta aparece en el chat de esa persona.</p>
+        </div></details>
         <div class="quick-replies-admin">
+          <details class="adm-help"><summary>Ayuda de respuestas rápidas</summary><div class="adm-help-content">
+            <h3>Qué es</h3><p>Textos guardados que insertas con un clic al responder un chat. Los textos de envíos, garantía y formas de pago están vacíos a propósito: escríbelos tú con tu información real.</p>
+            <h3>Qué puedo hacer aquí</h3><ul><li>Escribir y guardar plantillas.</li><li>Insertar una plantilla en el campo de respuesta.</li></ul>
+            <h3>Qué pasa en la web</h3><p>La plantilla solo se envía cuando tú la insertas y presionas Responder.</p>
+          </div></details>
           <div class="adm-orders-head"><h2>Respuestas rápidas</h2><button class="btn ghost" type="button" id="addQuickReply">Agregar plantilla</button></div>
           <div class="quick-replies-list" id="quickRepliesList"></div>
         </div>
@@ -149,6 +207,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="js/config.js?v=4"></script>
   <script src="backend/migrations/import-products.js?v=1"></script>
+  <script src="js/backend.js?v=4"></script>
+  <script src="js/holiday-banner.js"></script>
   <script src="js/admin.js?v=4"></script>
   <script src="js/pwa.js"></script>
 </body>

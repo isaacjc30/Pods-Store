@@ -2053,6 +2053,22 @@ body {
 /* ===== Panel de administración ===== */
 .admin-page { background: var(--bg); }
 .admin { padding-block: 32px 60px; }
+.admin .adm-tab { padding-block: 18px; }
+.first-steps, .adm-help { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.first-steps { padding: 16px; margin: 18px 0; }
+.first-steps h2 { margin-bottom: 8px; }
+.first-steps > p, .adm-help-content p { color: var(--muted); overflow-wrap: anywhere; }
+.first-steps-list { display: grid; gap: 8px; padding: 0; margin: 14px 0 0; list-style: none; }
+.first-steps-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-width: 0; }
+.first-steps-list li > span { overflow-wrap: anywhere; }
+.first-step-done { color: #8bddad; }
+.first-step-pending { color: var(--xmas-gold); }
+.first-step-note { color: var(--muted); font-size: 13px; }
+.adm-help { margin: 0 0 18px; padding: 12px 14px; min-width: 0; }
+.adm-help > summary { cursor: pointer; color: var(--xmas-gold); font-weight: 700; }
+.adm-help-content { display: grid; gap: 7px; padding-top: 14px; }
+.adm-help-content h3 { font-size: 14px; }
+.adm-help-content ul { display: grid; gap: 4px; margin: 0; padding-left: 22px; color: var(--muted); }
 .adm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .adm-head h1 { font-family: var(--display); font-size: clamp(26px, 4vw, 38px); margin: 6px 0 0; text-transform: uppercase; }
 .adm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -2088,6 +2104,12 @@ body {
 .chat-reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
 .chat-reply input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #171717; color: var(--ink); }
 @media (max-width: 760px) { .chat-layout { grid-template-columns: minmax(0, 1fr); } .chat-list { max-height: 180px; } }
+@media (max-width: 560px) {
+  .first-steps-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .first-steps-list li .btn { grid-column: 1 / -1; width: 100%; }
+  .admin .adm-tab { padding-block: 12px; }
+  .adm-help { padding: 11px 12px; }
+}
 
 /* Vista rápida y controles de catálogo */
 .budget-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
@@ -2191,6 +2213,34 @@ html.holiday-off body::before, html.holiday-off .snow, html.holiday-off .xmas-ba
   .quote-form label, .quote-form button, .quote-form .review-msg { grid-column: 1; }
   .coupon-form > div { flex-wrap: wrap; }
   .coupon-form .btn { flex: 1 1 110px; }
+}
+
+/* Título y contador de Navidad con espacio reservado para que no cambie el alto cada segundo. */
+.xmas-bar {
+  min-height: 50px;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.25;
+}
+.xmas-bar [data-holiday] { flex: 0 1 auto; text-align: center; }
+.holiday-countdown {
+  display: block;
+  flex: 0 1 auto;
+  min-height: 1.25em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.holiday-countdown[hidden] { display: none; }
+@media (max-width: 640px) {
+  .xmas-bar { min-height: 68px; padding: 8px 12px; gap: 2px; }
+  .xmas-bar [data-holiday] { flex: 0 0 100%; }
+  .holiday-countdown { flex: 0 0 100%; width: 100%; min-height: 2.5em; }
+  .xmas-bar.holiday-countdown-hidden { min-height: 42px; }
 }
 .adm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0 28px; }
 .adm-stat { min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 6px; }

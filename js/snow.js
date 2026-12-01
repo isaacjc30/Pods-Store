@@ -1,6 +1,6 @@
 // Nieve del tema festivo. Se puede activar desde Supabase y respeta movimiento reducido.
 (function () {
-  let holidayEnabled = true;
+  let holidayEnabled = false;
   const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function removeSnow() {
@@ -38,5 +38,4 @@
     else removeSnow();
   };
   media?.addEventListener?.("change", () => media.matches ? removeSnow() : addSnow());
-  addSnow();
 })();

@@ -1,7 +1,6 @@
 const fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: CONFIG.currency, maximumFractionDigits: 0 });
 let products = CONFIG.products.slice();
 let bundles = Array.isArray(CONFIG.bundles) ? CONFIG.bundles.slice() : [];
-let backendCatalogLoaded = false;
 let appliedCoupon = null;
 let couponDiscount = 0;
 const CART_KEY = "pods-cart-v1";
@@ -288,31 +287,34 @@ function initBackdrops() {
 // ===== Ofertas =====
 function renderOffers() {
   const grid = $("offersGrid");
-  const offers = backendCatalogLoaded
-    ? products.filter((p) => p.offerUntil && new Date(`${String(p.offerUntil).slice(0, 10)}T23:59:59`) >= new Date())
-      .map((p) => ({ productId: p.id, label: "Oferta", price: p.price, reference: p.referencePrice, referenceVerified: p.referenceVerified }))
-    : (CONFIG.offers || []);
+  const offers = products.filter((product) =>
+    product.referenceVerified === true
+    && product.referencePrice != null
+    && product.price != null
+    && Number.isFinite(Number(product.referencePrice))
+    && Number.isFinite(Number(product.price))
+    && Number(product.referencePrice) > Number(product.price)
+    && itemAvailable(product)
+  );
   if (!offers.length) {
-    grid.innerHTML = `<div class="empty-slot"><p>Próximamente habrá nuevas promociones.</p></div>`;
+    grid.innerHTML = `<div class="empty-slot"><p>No hay productos con precio de referencia verificado mayor que su precio actual.</p></div>`;
     return;
   }
   grid.innerHTML = offers
-    .map((o) => {
-      const p = productById(o.productId);
-      if (!p) return "";
-      const ref = o.referenceVerified === true ? o.reference : null;
-      const pct = ref ? Math.round((1 - o.price / ref) * 100) : null;
+    .map((p) => {
+      const pct = Math.round((1 - Number(p.price) / Number(p.referencePrice)) * 100);
+      const canAdd = maxCartQuantity(p) > 0;
       return `
       <article class="card offer">
         ${(p.images || []).length ? `<div class="card-img">${slideshowHTML(p)}</div>` : ""}
-        <span class="offer-badge">${esc(o.label || "Oferta")}${pct ? ` · −${pct}%` : ""}</span>
+        <span class="offer-badge">Oferta${pct ? ` · −${pct}%` : ""}</span>
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc)}</p>
         <div class="card-foot">
-          <span class="price-wrap">${ref ? `<s class="price-old">${fmt.format(ref)}</s>` : ""}<span class="price">${fmt.format(o.price)}</span></span>
-          <button class="add" data-add="${p.id}" ${itemAvailable(p) ? "" : "disabled"}>Agregar</button>
+          <span class="price-wrap"><s class="price-old">${fmt.format(p.referencePrice)}</s><span class="price">${fmt.format(p.price)}</span></span>
+          <button class="add" data-add="${esc(p.id)}" ${canAdd ? "" : "disabled"}>${canAdd ? "Agregar" : "Agotado"}</button>
         </div>
-        <div class="card-links"><a class="details-link" href="${waLink(`Hola, Pods Store MX. Me interesa la oferta del ${p.name} (${fmt.format(o.price)}). ¿Hay disponibilidad?`)}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
+        <div class="card-links"><a class="details-link" href="producto.html?id=${encodeURIComponent(p.id)}">Ver producto</a><a class="details-link" href="${waLink(`Hola, Pods Store MX. Me interesa ${p.name} por ${fmt.format(p.price)}. ¿Hay disponibilidad?`)}" target="_blank" rel="noopener" data-wa-share="${esc(p.id)}">Consultar por WhatsApp</a></div>
       </article>`;
     })
     .join("");
@@ -845,7 +847,6 @@ if (window.PSB?.ready) {
   Promise.all([PSB.fetchProducts(), PSB.fetchBundles()]).then(([remoteProducts, remoteBundles]) => {
     if (remoteProducts?.length) {
       products = remoteProducts;
-      backendCatalogLoaded = true;
     }
     if (Array.isArray(remoteBundles)) bundles = remoteBundles;
     trimCartToStock();
