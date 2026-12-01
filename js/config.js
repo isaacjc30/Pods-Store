@@ -23,6 +23,9 @@ const CONFIG = {
   // Texto exacto de la barra superior.
   holiday: { text: "Feliz Navidad y Próspero Año Nuevo" },
 
+  // Cloudflare Turnstile. Mientras diga REEMPLAZAR no se muestra el widget.
+  turnstileSiteKey: "REEMPLAZAR",
+
   // WhatsApp comercial. Código de país + número, sin espacios ni signos.
   whatsapp: "525650620897",
   currency: "MXN",

@@ -1,10 +1,11 @@
-# Backend de Pods Store MX (reseñas y chat)
+# Backend de Pods Store MX (reseñas, chat, pedidos y catálogo)
 
-Usa Supabase (plan gratis). La web ya tiene el código; solo hay que crear el proyecto y pegar dos datos.
+La web puede usar Supabase para reseñas, chat, pedidos y catálogo. Para activar esos módulos, crea el proyecto, ejecuta el esquema y las migraciones, y conecta la URL y la clave pública.
 
 ## 1. Crear el proyecto
 1. Entra a supabase.com, crea una cuenta y un proyecto nuevo (guarda la contraseña de la base de datos).
 2. Ve a **SQL Editor > New query**, pega el contenido de `backend/schema.sql` y dale **Run**.
+3. Ejecuta en orden las migraciones `backend/migrations/002_orders.sql` y `backend/migrations/003_products_events.sql`.
 
 ## 2. Facebook para entrar al panel
 1. En developers.facebook.com crea una app (tipo *Consumer*) y copia el **App ID** y el **App Secret**.
@@ -39,8 +40,27 @@ Usa Supabase (plan gratis). La web ya tiene el código; solo hay que crear el pr
   llega a `admin.html > Chats`. Tus respuestas aparecen en su chat en unos segundos (revisa cada 5 s).
 - Sin backend configurado, la web muestra solo las reseñas fijas y el chat con respuestas automáticas.
 
+## Pedidos, catálogo y eventos
+- Los pedidos se guardan cuando el visitante pulsa **Confirmar por WhatsApp**. Si Supabase no responde, WhatsApp se abre de todos modos. El checkout sigue siendo por WhatsApp; la web no cobra.
+- `orders` permite insertar pedidos nuevos públicamente. La lectura y los cambios de estado quedan limitados a `is_admin()`.
+- `products` permite lectura pública y escritura solo de administradores. `events` guarda únicamente el tipo de evento, producto y ruta; no guarda datos personales.
+- La portada conserva `js/config.js` como catálogo de respaldo si Supabase no está configurado, la tabla no está migrada o no tiene productos.
+- En `admin.html > Productos`, pulsa **Copiar productos faltantes desde config.js** para hacer la carga manual inicial. El botón no se ejecuta al abrir el sitio y no sobrescribe los IDs existentes.
+
+## Función de avisos y protección contra spam
+1. Instala/inicia sesión en Supabase CLI y vincula el proyecto con `supabase link --project-ref TU-PROJECT-REF`. Luego, desde la raíz de este proyecto, ejecuta `supabase functions deploy notify`. `supabase/config.toml` apunta a `backend/functions/notify/index.ts` y desactiva la verificación JWT para que los webhooks puedan llamar la función; la función valida por separado las solicitudes del navegador y el secreto de webhook. La función valida las reseñas con `TURNSTILE_SECRET_KEY` y usa la clave `service_role` solo en el entorno de Supabase.
+2. Configura los secretos de la función: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Para Turnstile, configura `TURNSTILE_SECRET_KEY` y una clave pública real en `CONFIG.turnstileSiteKey` de `js/config.js`. Mientras la clave pública diga `REEMPLAZAR`, el widget no aparece.
+3. Para avisos opcionales, configura `RESEND_API_KEY`, `RESEND_TO_EMAIL` y `RESEND_FROM`, o configura `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Sin un proveedor completo, la función no envía avisos.
+4. Para activar los avisos por inserciones, crea webhooks de base de datos para `INSERT` en `reviews` y `chat_messages`, con URL `https://TU-PROYECTO.supabase.co/functions/v1/notify` y encabezado `x-notify-secret` igual a `NOTIFY_WEBHOOK_SECRET` (o `Authorization: Bearer <NOTIFY_WEBHOOK_SECRET>` si eliges el tipo Edge Function). Configura ese secreto también en la función. Los avisos no incluyen el contenido de reseñas o mensajes.
+5. El límite de tres reseñas por hora se guarda en `localStorage` del navegador. Turnstile se valida del lado servidor cuando `TURNSTILE_SECRET_KEY` está configurada.
+
+## Seguridad y respaldos
+- Activa la verificación en dos pasos en las cuentas de Supabase y Facebook que administran el proyecto.
+- Activa y revisa las copias de seguridad de la base de datos desde Supabase.
+- Rota las claves de Supabase o del proveedor de avisos si se compartieron fuera de un entorno seguro.
+- Nunca pongas la clave `service_role` en `js/config.js`, HTML, CSS, JavaScript público ni en el navegador. Guárdala solo como secreto de la función de Supabase.
+
 ## Puntos a revisar
-- **Spam:** no hay captcha todavía. Si llegan reseñas basura, agrega Cloudflare Turnstile o hCaptcha.
 - **Fotos pendientes:** están en un bucket público con nombres aleatorios. Si quieres que solo se vean al aprobar, dímelo.
 - **Encabezado `x-chat-id`:** si el chat no guarda mensajes, revisa en la consola del navegador si Supabase
   rechaza el encabezado; es lo primero que conviene probar.

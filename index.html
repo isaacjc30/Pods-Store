@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=3" />
-  <link rel="stylesheet" href="css/shop.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/shop.css?v=4" />
   <link rel="icon" type="image/png" href="img/products/favicon.png" />
 </head>
 <body>
@@ -85,6 +85,22 @@
     </div>
   </section>
 
+  <section class="last-minute" id="regalos" aria-labelledby="regalos-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Encuentra por presupuesto</p><h2 id="regalos-title">Regalos de última hora</h2></div>
+        <p class="intro">Modelos disponibles filtrados por su precio actual.</p>
+      </div>
+      <div class="budget-chips" role="group" aria-label="Filtrar por presupuesto">
+        <button class="chip" type="button" data-budget="under300" aria-pressed="false">Menos de $300</button>
+        <button class="chip" type="button" data-budget="300to600" aria-pressed="false">De $300 a $600</button>
+        <button class="chip" type="button" data-budget="over600" aria-pressed="false">Más de $600</button>
+      </div>
+      <div class="grid" id="budgetGrid"></div>
+      <p class="no-results" id="budgetEmpty" hidden>No hay modelos disponibles en este presupuesto.</p>
+    </div>
+  </section>
+
   <section id="catalogo" aria-labelledby="catalogo-title">
     <div class="wrap">
       <div class="sec-head">
@@ -104,6 +120,10 @@
       <div class="filters" role="group" aria-label="Filtrar productos" id="filters"></div>
       <div class="grid" id="grid"></div>
       <p class="no-results" id="noResults" hidden>No encontramos modelos con esa búsqueda. Escríbenos por WhatsApp y te ayudamos a encontrarlo.</p>
+      <section class="recent-products" id="recentSection" aria-labelledby="recent-title" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Tu recorrido</p><h2 id="recent-title">Vistos recientemente</h2></div></div>
+        <div class="grid" id="recentGrid"></div>
+      </section>
       <div class="cta-row">
         <p>¿No sabes cuál elegir? Te ayudamos por WhatsApp.</p>
         <a class="btn primary" data-wa href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a>
@@ -282,6 +302,7 @@
           </label>
           <label>Cuéntanos tu experiencia<textarea name="body" required minlength="10" maxlength="600" rows="4"></textarea></label>
           <label>Foto (opcional, máx. 3 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+          <div id="turnstileWidget" class="turnstile-widget" hidden></div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn primary" type="submit">Enviar reseña</button>
           <p class="review-msg" id="reviewMsg" role="status" aria-live="polite"></p>
@@ -462,17 +483,24 @@
     <textarea id="note" placeholder="Ej. Real del Valle, por la tarde"></textarea>
   </div>
   <p class="cart-note">Enviar tu carrito por WhatsApp no confirma automáticamente tu pedido. Se confirma únicamente cuando nuestro equipo verifique disponibilidad, precio final, forma de pago y entrega, y te envíe una confirmación expresa.</p>
-  <a class="btn primary block" id="sendWa" href="#" target="_blank" rel="noopener" aria-disabled="true">Continuar por WhatsApp</a>
+  <a class="btn primary block" id="sendWa" href="#" target="_blank" rel="noopener" aria-disabled="true">Confirmar por WhatsApp</a>
 </aside>
+
+<dialog class="quick-dialog" id="quickView" aria-label="Vista rápida de producto">
+  <div class="quick-panel">
+    <button class="quick-close" type="button" aria-label="Cerrar vista rápida">×</button>
+    <div class="quick-content" id="quickContent"></div>
+  </div>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/snow.js"></script>
-<script src="js/config.js"></script>
+<script src="js/config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/backend.js"></script>
-<script src="js/site.js?v=3"></script>
-<script src="js/app.js"></script>
-<script src="js/reviews.js"></script>
+<script src="js/backend.js?v=4"></script>
+<script src="js/site.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/reviews.js?v=4"></script>
 </body>
 </html>

@@ -396,13 +396,16 @@ header.top .bar {
 .benefit-ico {
   width: 46px;
   height: 46px;
+  margin-inline: auto; /* centra el contenedor horizontalmente */
   border-radius: 14px;
   background: var(--soft);
   color: var(--ink);
   display: grid;
   place-items: center;
 }
+
 .benefit-ico svg {
+  display: block; /* evita espacios extra por línea base */
   width: 22px;
   height: 22px;
 }

@@ -1,0 +1,5 @@
+project_id = "pods-store-mx"
+
+[functions.notify]
+entrypoint = "../backend/functions/notify/index.ts"
+verify_jwt = false

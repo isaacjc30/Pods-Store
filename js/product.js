@@ -9,9 +9,17 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const absUrl = (src) => new URL(src, document.baseURI).href;
 
 const params = new URLSearchParams(location.search);
-const product = CONFIG.products.find((p) => p.id === params.get("id")) || CONFIG.products[0];
+let products = CONFIG.products.slice();
+let product = products.find((p) => p.id === params.get("id")) || products[0];
 document.title = `${product.name} | ${CONFIG.brand}`;
 $("crumbName").textContent = product.name;
+
+function rememberProduct(id) {
+  try {
+    const recent = JSON.parse(localStorage.getItem("pods-recent-v1") || "[]");
+    localStorage.setItem("pods-recent-v1", JSON.stringify([id, ...recent.filter((savedId) => savedId !== id && products.some((p) => p.id === savedId))].slice(0, 4)));
+  } catch (_) {}
+}
 
 function availLabel(p) {
   return p.available === false
@@ -20,6 +28,8 @@ function availLabel(p) {
 }
 
 function render() {
+  document.title = `${product.name} | ${CONFIG.brand}`;
+  $("crumbName").textContent = product.name;
   const images = product.images || [];
   const thumbs = images
     .map((src, i) => `<button class="thumb ${i === 0 ? "on" : ""}" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>`)
@@ -28,7 +38,7 @@ function render() {
   $("product").innerHTML = `
     <div class="pdp">
       ${images.length ? `<div class="gallery">
-        ${images[0] ? `<div class="main-img" style="--bg:url('${absUrl(images[0])}')"><img id="mainImg" src="${images[0]}" alt="${esc(product.name)}" onerror="this.closest('.gallery').remove()"></div>` : ""}
+        ${images[0] ? `<div class="main-img" style="--bg:url('${absUrl(images[0])}')">${images.length > 1 ? '<button type="button" class="gallery-arrow prev" aria-label="Foto anterior">‹</button>' : ""}<img id="mainImg" src="${images[0]}" alt="${esc(product.name)}, foto 1" onerror="this.closest('.gallery').remove()">${images.length > 1 ? '<button type="button" class="gallery-arrow next" aria-label="Foto siguiente">›</button>' : ""}</div>` : ""}
         ${images.length > 1 ? `<div class="thumbs" role="group" aria-label="Fotos del producto">${thumbs}</div>` : ""}
       </div>` : ""}
 
@@ -49,6 +59,7 @@ function render() {
         </div>
 
         <a class="btn primary block" id="buyWa" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+        <a class="btn ghost block product-share" id="shareWa" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
         <button class="btn ghost block" id="copyLink" type="button">Copiar enlace del producto</button>
         <p class="note" id="copyNote" role="status" aria-live="polite"></p>
 
@@ -77,6 +88,8 @@ function updateBuyLink() {
   const qty = Number($("qty").value);
   const text = `Hola, ${CONFIG.brand}. Quiero comprar ${qty} × ${product.name} (${fmt.format(product.price * qty)} MXN). ¿Hay disponibilidad?`;
   $("buyWa").href = waLink(text);
+  $("shareWa").href = waLink(`Hola, te comparto ${product.name} por ${fmt.format(product.price)}: ${location.href}`);
+  $("shareWa").dataset.waShare = product.id;
   if (product.available === false) $("buyWa").setAttribute("aria-disabled", "true");
 }
 
@@ -86,6 +99,8 @@ function setMain(i) {
   const main = $("mainImg");
   if (!main) return;
   main.src = images[idx];
+  main.alt = `${product.name}, foto ${idx + 1}`;
+  main.closest(".main-img").classList.remove("zoomed");
   main.closest(".main-img").style.setProperty("--bg", `url("${absUrl(images[idx])}")`);
   document.querySelectorAll(".thumb").forEach((t, k) => t.classList.toggle("on", k === idx));
 }
@@ -103,6 +118,9 @@ document.addEventListener("click", (e) => {
     $("qty").value = Math.max(1, Number($("qty").value) - 1);
     updateBuyLink();
   }
+  if (e.target.closest(".gallery-arrow.prev")) setMain((Number(document.querySelector(".thumb.on")?.dataset.i) || 0) - 1);
+  if (e.target.closest(".gallery-arrow.next")) setMain((Number(document.querySelector(".thumb.on")?.dataset.i) || 0) + 1);
+  if (e.target.id === "mainImg") e.target.closest(".main-img").classList.toggle("zoomed");
   if (e.target.id === "copyLink") {
     navigator.clipboard?.writeText(location.href)
       .then(() => ($("copyNote").textContent = "Enlace copiado."))
@@ -110,9 +128,20 @@ document.addEventListener("click", (e) => {
   }
 });
 
+let swipeStartX = null;
+document.addEventListener("touchstart", (e) => {
+  if (e.target.closest(".main-img")) swipeStartX = e.touches[0].clientX;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (swipeStartX == null || !e.target.closest(".main-img")) return;
+  const delta = e.changedTouches[0].clientX - swipeStartX;
+  if (Math.abs(delta) > 35) setMain((Number(document.querySelector(".thumb.on")?.dataset.i) || 0) + (delta < 0 ? 1 : -1));
+  swipeStartX = null;
+}, { passive: true });
+
 // Otros modelos
 function renderRelated() {
-  const others = CONFIG.products.filter((p) => p.id !== product.id);
+  const others = products.filter((p) => p.id !== product.id);
   $("related").innerHTML = others.map((p) => `
     <article class="card">
       ${(p.images || [])[0] ? `<div class="card-img" style="--bg:url('${absUrl(p.images[0])}')"><img src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.remove()"></div>` : `<div class="card-img card-ph" aria-hidden="true"><span>${esc(p.tag)}</span></div>`}
@@ -161,3 +190,15 @@ document.querySelectorAll(".menu-btn").forEach((btn) => {
 
 render();
 renderRelated();
+if (window.PSB?.ready) {
+  PSB.fetchProducts().then((remoteProducts) => {
+    if (remoteProducts?.length) {
+      products = remoteProducts;
+      product = products.find((p) => p.id === params.get("id")) || products[0];
+      render();
+      renderRelated();
+    }
+    rememberProduct(product.id);
+    PSB.trackEvent("product_view", product.id);
+  });
+} else rememberProduct(product.id);

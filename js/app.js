@@ -1,8 +1,18 @@
 const fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: CONFIG.currency, maximumFractionDigits: 0 });
-const cart = new Map();        // id -> cantidad (solo en memoria)
+let products = CONFIG.products.slice();
+let backendCatalogLoaded = false;
+const CART_KEY = "pods-cart-v1";
+function readCart() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+    return Object.entries(raw).filter(([id, qty]) => products.some((p) => p.id === id) && Number.isInteger(qty) && qty > 0 && qty <= 99);
+  } catch (_) { return []; }
+}
+const cart = new Map(readCart());
 const slideIndex = new Map();  // id -> foto que se ve en la tarjeta
 let filter = "all";
 let query = "";
+let budget = "under300";
 // Quita acentos y mayúsculas para que "cargador" encuentre "Cargador" y "lentes" encuentre "Lentes".
 const norm = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function matchesQuery(p) {
@@ -19,10 +29,27 @@ const NEUTRAL = new Proxy(function () {}, {
   apply: () => NEUTRAL,
 });
 const $ = (id) => document.getElementById(id) || NEUTRAL;
-const productById = (id) => CONFIG.products.find((p) => p.id === id);
+const productById = (id) => products.find((p) => p.id === id);
 const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const minPrice = () => Math.min(...CONFIG.products.map((p) => p.price));
+const minPrice = () => Math.min(...products.map((p) => p.price));
+function persistCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(cart))); } catch (_) {}
+}
+function readStored(key, fallback = []) {
+  try { const value = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(value) ? value : fallback; } catch (_) { return fallback; }
+}
+function writeStored(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+function rememberProduct(id) {
+  const recent = [id, ...readStored("pods-recent-v1") .filter((savedId) => savedId !== id && productById(savedId))].slice(0, 4);
+  writeStored("pods-recent-v1", recent);
+  renderRecent();
+}
+function statusTags(p) {
+  const isBestseller = p.bestseller === true || p.tag === "Más pedido";
+  const isNew = p.newest === true || p.tag === "Nuevo";
+  return `${isBestseller ? '<span class="product-badge bestseller">Más pedido</span>' : ""}${isNew ? '<span class="product-badge newest">Nuevo</span>' : ""}`;
+}
 // Mayoreo solo se activa si está encendido Y al menos un tramo tiene precio confirmado.
 const wholesaleOn = () => Boolean(CONFIG.wholesale && CONFIG.wholesale.enabled && CONFIG.wholesale.tiers.some((t) => t.price != null));
 
@@ -100,46 +127,76 @@ const availBadge = (p) => (p.available === false
 // ===== Render =====
 function renderFilters() {
   const categories = ["Audífonos", "Smartwatch", "Lentes", "Cargadores"];
-  const tags = ["all", ...categories.filter((tag) => CONFIG.products.some((p) => p.tag === tag))];
+  const tags = ["all", ...categories.filter((tag) => products.some((p) => p.tag === tag))];
   $("filters").innerHTML = tags
     .map((t) => `<button class="chip" data-key="${esc(t)}" aria-pressed="${t === filter}">${t === "all" ? "Todos" : esc(t)}</button>`)
     .join("");
 }
 
+function cardHTML(p) {
+  const quickAttrs = 'data-quick="' + esc(p.id) + '" aria-haspopup="dialog"';
+  const productUrl = new URL(`producto.html?id=${encodeURIComponent(p.id)}`, document.baseURI).href;
+  const shareUrl = waLink(`Hola, te comparto ${p.name} por ${fmt.format(p.price)}: ${productUrl}`);
+  return `
+    <article class="card" data-product-card="${esc(p.id)}">
+      ${(p.images || []).length ? `<div class="card-img" role="group" tabindex="-1" ${quickAttrs} aria-label="Imágenes de ${esc(p.name)}">${slideshowHTML(p)}</div>` : `<div class="card-img card-ph" role="group" tabindex="-1" ${quickAttrs} aria-label="Vista rápida de ${esc(p.name)}"><span>${esc(p.tag)}</span></div>`}
+      <div class="card-meta">${availBadge(p)}<span class="tag">Réplica Premium</span>${statusTags(p)}</div>
+      <h3><a href="producto.html?id=${encodeURIComponent(p.id)}" ${quickAttrs}>${esc(p.name)}</a></h3>
+      <div class="card-foot">
+        ${priceHTML(p)}
+        <button class="add ${cart.has(p.id) ? "done" : ""}" data-add="${esc(p.id)}" ${p.available === false ? "disabled" : ""}>${cart.has(p.id) ? "En tu carrito ✓" : "Agregar"}</button>
+      </div>
+      <div class="card-links">
+        <a class="details-link" href="producto.html?id=${encodeURIComponent(p.id)}" ${quickAttrs}>Ver detalles →</a>
+        <a class="details-link" href="${shareUrl}" target="_blank" rel="noopener" data-wa-share="${esc(p.id)}">Compartir por WhatsApp</a>
+      </div>
+    </article>`;
+}
+
 function renderGrid() {
-  const items = CONFIG.products.filter((p) => (filter === "all" || p.tag === filter) && matchesQuery(p));
+  const items = products.filter((p) => (filter === "all" || p.tag === filter) && matchesQuery(p));
   $("noResults").hidden = items.length > 0;
-  $("grid").innerHTML = items
-    .map((p) => `
-      <article class="card">
-        ${(p.images || []).length ? `<div class="card-img">${slideshowHTML(p)}</div>` : `<div class="card-img card-ph" aria-hidden="true"><span>${esc(p.tag)}</span></div>`}
-        <div class="card-meta">${availBadge(p)}<span class="tag">Réplica Premium</span></div>
-        <h3><a href="producto.html?id=${p.id}">${esc(p.name)}</a></h3>
-        <div class="card-foot">
-          ${priceHTML(p)}
-          <button class="add ${cart.has(p.id) ? "done" : ""}" data-add="${p.id}" ${p.available === false ? "disabled" : ""}>${cart.has(p.id) ? "En tu carrito ✓" : "Agregar"}</button>
-        </div>
-        <div class="card-links">
-          <a class="details-link" href="producto.html?id=${p.id}">Ver detalles →</a>
-          <a class="details-link" href="${waLink(`Hola, Pods Store MX. Quiero consultar el ${p.name} (${fmt.format(p.price)}). ¿Hay disponibilidad?`)}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
-        </div>
-      </article>`)
-    .join("");
+  $("grid").innerHTML = items.map(cardHTML).join("");
+}
+
+function renderBudget() {
+  const matches = products.filter((p) => {
+    if (p.available === false) return false;
+    if (budget === "under300") return p.price < 300;
+    if (budget === "300to600") return p.price >= 300 && p.price <= 600;
+    if (budget === "over600") return p.price > 600;
+    return true;
+  });
+  $("budgetGrid").innerHTML = matches.map(cardHTML).join("");
+  $("budgetEmpty").hidden = matches.length > 0;
+  document.querySelectorAll("[data-budget]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.budget === budget)));
+}
+
+function renderRecent() {
+  const section = $("recentSection");
+  if (!section || !section.nodeType) return;
+  const recent = readStored("pods-recent-v1").map(productById).filter(Boolean).slice(0, 4);
+  section.hidden = recent.length === 0;
+  $("recentGrid").innerHTML = recent.map(cardHTML).join("");
 }
 
 // Inicia el fondo borroso de cada tarjeta con su primera foto
 function initBackdrops() {
-  document.querySelectorAll("#grid .slides, #offersGrid .slides").forEach((el) => showSlide(el, slideIndex.get(el.dataset.id) || 0));
+  document.querySelectorAll("#grid .slides, #budgetGrid .slides, #recentGrid .slides, #offersGrid .slides").forEach((el) => showSlide(el, slideIndex.get(el.dataset.id) || 0));
 }
 
 // ===== Ofertas =====
 function renderOffers() {
   const grid = $("offersGrid");
-  if (!CONFIG.offers.length) {
+  const offers = backendCatalogLoaded
+    ? products.filter((p) => p.offerUntil && new Date(`${String(p.offerUntil).slice(0, 10)}T23:59:59`) >= new Date())
+      .map((p) => ({ productId: p.id, label: "Oferta", price: p.price, reference: p.referencePrice, referenceVerified: p.referenceVerified }))
+    : (CONFIG.offers || []);
+  if (!offers.length) {
     grid.innerHTML = `<div class="empty-slot"><p>Próximamente habrá nuevas promociones.</p></div>`;
     return;
   }
-  grid.innerHTML = CONFIG.offers
+  grid.innerHTML = offers
     .map((o) => {
       const p = productById(o.productId);
       if (!p) return "";
@@ -172,9 +229,9 @@ function renderWholesale() {
   }
   section.hidden = false;
   if (navLink) navLink.hidden = false;
-  $("menudeoList").innerHTML = CONFIG.products.map((p) => `
+  $("menudeoList").innerHTML = products.map((p) => `
     <div class="list-row"><span>${esc(p.name)}</span><strong>${fmt.format(p.price)} c/u</strong></div>`).join("");
-  $("wh-model").innerHTML = CONFIG.products.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  $("wh-model").innerHTML = products.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   $("tiersBody").innerHTML = [`<tr><td>1 pieza</td><td>${fmt.format(minPrice())}</td></tr>`]
     .concat(CONFIG.wholesale.tiers.map((t) => `<tr><td>${t.min} piezas o más</td><td>${t.price == null ? "Por confirmar" : fmt.format(t.price)}</td></tr>`))
     .join("");
@@ -183,7 +240,7 @@ function renderWholesale() {
 
 function updateWholesale() {
   if (!wholesaleOn()) return;
-  const p = productById($("wh-model").value) || CONFIG.products[0];
+  const p = productById($("wh-model").value) || products[0];
   const qty = Math.max(1, Math.min(999, Number($("wh-qty").value) || 1));
   const unit = unitPrice(p, qty);
   const subtotal = unit * qty;
@@ -209,6 +266,7 @@ function renderCart() {
   $("cartCount").textContent = itemCount();
   const lines = [...cart].map(([id, qty]) => {
     const p = productById(id);
+    if (!p) return "";
     const unit = unitPrice(p, qty);
     return `
       <div class="line">
@@ -222,7 +280,7 @@ function renderCart() {
             <button class="remove" data-remove="${id}">Eliminar</button>
           </div>
         </div>
-        <strong class="num">${fmt.format(lineTotal(id, qty))}</strong>
+        <strong class="num">Subtotal: ${fmt.format(lineTotal(id, qty))}</strong>
       </div>`;
   });
   $("lines").innerHTML = lines.length ? lines.join("") : `<p class="empty">Tu carrito está vacío.<br>Agrega modelos desde el catálogo.</p>`;
@@ -251,6 +309,18 @@ function orderText() {
   return text;
 }
 
+function orderPayload() {
+  return {
+    customer_name: $("name").value.trim() || null,
+    notes: $("note").value.trim() || null,
+    total: total(),
+    items: [...cart].map(([id, quantity]) => {
+      const p = productById(id);
+      return p ? { id: p.id, nombre: p.name, cantidad: quantity, precio: unitPrice(p, quantity) } : null;
+    }).filter(Boolean),
+  };
+}
+
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
@@ -273,9 +343,73 @@ function openCart(open) {
 function refreshAll() {
   renderFilters();
   renderGrid();
-  initBackdrops();
+  renderBudget();
+  renderRecent();
   renderOffers();
+  initBackdrops();
   renderCart();
+}
+
+let quickInvoker = null;
+let quickIndex = 0;
+let quickProductId = null;
+function openQuick(id, invoker) {
+  const p = productById(id);
+  const dialog = $("quickView");
+  if (!p || !dialog.showModal) return;
+  quickInvoker = invoker || document.activeElement;
+  quickProductId = id;
+  quickIndex = 0;
+  rememberProduct(id);
+  if (window.PSB?.ready) PSB.trackEvent("product_view", id);
+  const images = p.images || [];
+  const gallery = images.length ? `
+    <div class="quick-gallery">
+      <div class="quick-main"><button type="button" data-q-prev aria-label="Foto anterior">‹</button><img id="quickImage" src="${esc(images[0])}" alt="${esc(p.name)}, foto 1"><button type="button" data-q-next aria-label="Foto siguiente">›</button></div>
+      ${images.length > 1 ? `<div class="quick-thumbs" role="group" aria-label="Fotos de ${esc(p.name)}">${images.map((src, i) => `<button type="button" data-q-index="${i}" aria-label="Ver foto ${i + 1}" class="${i === 0 ? "on" : ""}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
+    </div>` : `<div class="quick-placeholder">${esc(p.tag)}</div>`;
+  $("quickContent").innerHTML = `${gallery}
+    <div class="quick-info"><p class="tag">${esc(p.tag)}</p><h2 id="quickTitle">${esc(p.name)}</h2>
+      <div class="quick-price">${priceHTML(p)}</div><p class="desc">${esc(p.desc || "")}</p>
+      <p>${availBadge(p)}</p><div class="quick-actions">
+        <button type="button" class="btn primary" data-add="${esc(p.id)}" ${p.available === false ? "disabled" : ""}>Agregar al carrito</button>
+        <a class="btn ghost" href="${waLink(`Hola, te comparto ${p.name} por ${fmt.format(p.price)}: ${new URL(`producto.html?id=${encodeURIComponent(p.id)}`, document.baseURI).href}`)}" target="_blank" rel="noopener" data-wa-share="${esc(p.id)}">Compartir</a>
+        <a class="details-link" href="producto.html?id=${encodeURIComponent(p.id)}">Ver ficha completa</a>
+      </div>
+    </div>`;
+  dialog.showModal();
+}
+
+function stepQuick(dir) {
+  const p = productById($("quickContent").querySelector("[data-add]")?.dataset.add);
+  if (!p?.images?.length) return;
+  quickIndex = (quickIndex + dir + p.images.length) % p.images.length;
+  const image = $("quickImage");
+  image.src = p.images[quickIndex];
+  image.alt = `${p.name}, foto ${quickIndex + 1}`;
+  $("quickContent").querySelectorAll("[data-q-index]").forEach((button, i) => button.classList.toggle("on", i === quickIndex));
+}
+
+function showConfetti(origin) {
+  if (reduceMotion || !origin) return;
+  const rect = origin.getBoundingClientRect();
+  const colors = ["#c8102e", "#1d6b43", "#d4af37"];
+  const layer = document.createElement("div");
+  layer.className = "confetti-burst";
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.left = `${rect.left + rect.width / 2}px`;
+  layer.style.top = `${rect.top + rect.height / 2}px`;
+  for (let i = 0; i < 14; i++) {
+    const particle = document.createElement("i");
+    const angle = (Math.PI * 2 * i) / 14;
+    const distance = 30 + Math.random() * 42;
+    particle.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+    particle.style.setProperty("--dy", `${Math.sin(angle) * distance - 16}px`);
+    particle.style.setProperty("--particle-color", colors[i % colors.length]);
+    layer.append(particle);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 1300);
 }
 
 // ===== Eventos =====
@@ -291,25 +425,61 @@ $("filters").addEventListener("click", (e) => {
   refreshAll();
 });
 
-function addToCart(id) {
+function addToCart(id, origin) {
   const p = productById(id);
   if (!p || p.available === false) return;
   cart.set(id, (cart.get(id) || 0) + 1);
+  persistCart();
+  showConfetti(origin);
+  if (window.PSB?.ready) PSB.trackEvent("cart_add", id);
   refreshAll();
   toast(`${p.name} agregado al carrito`);
 }
 
-$("grid").addEventListener("click", (e) => {
-  const dot = e.target.closest(".dot");
-  if (dot) return showSlide(dot.closest(".slides"), Number(dot.dataset.i));
-  const add = e.target.closest("[data-add]");
-  if (add) addToCart(add.dataset.add);
+["grid", "budgetGrid", "recentGrid", "offersGrid"].forEach((id) => {
+  $(id).addEventListener("click", (e) => {
+    const dot = e.target.closest(".dot");
+    if (dot) return showSlide(dot.closest(".slides"), Number(dot.dataset.i));
+    const quick = e.target.closest("[data-quick]");
+    if (quick) {
+      e.preventDefault();
+      openQuick(quick.dataset.quick, quick);
+      return;
+    }
+    const add = e.target.closest("[data-add]");
+    if (add) {
+      e.preventDefault();
+      addToCart(add.dataset.add, add);
+      return;
+    }
+  });
+  $(id).addEventListener("keydown", (e) => {
+    const quick = e.target.closest("[data-quick]");
+    if (quick && (e.key === "Enter" || e.key === " ") && e.target.matches(".card-img")) {
+      e.preventDefault();
+      openQuick(quick.dataset.quick, quick);
+    }
+  });
 });
-$("offersGrid").addEventListener("click", (e) => {
-  const dot = e.target.closest(".dot");
-  if (dot) return showSlide(dot.closest(".slides"), Number(dot.dataset.i));
+
+$("quickView").addEventListener("click", (e) => {
+  if (e.target === $("quickView")) $("quickView").close();
+  if (e.target.closest(".quick-close")) $("quickView").close();
+  if (e.target.closest("[data-q-prev]")) stepQuick(-1);
+  if (e.target.closest("[data-q-next]")) stepQuick(1);
+  const thumb = e.target.closest("[data-q-index]");
+  if (thumb) {
+    const count = $("quickContent").querySelectorAll("[data-q-index]").length;
+    stepQuick((Number(thumb.dataset.qIndex) - quickIndex + count) % count);
+  }
+});
+$("quickView").addEventListener("close", () => {
+  if (quickInvoker?.isConnected) quickInvoker.focus();
+  else [...document.querySelectorAll("[data-quick]")].find((el) => el.dataset.quick === quickProductId)?.focus();
+});
+$("quickContent").addEventListener("click", (e) => {
   const add = e.target.closest("[data-add]");
-  if (add) addToCart(add.dataset.add);
+  if (add) { addToCart(add.dataset.add, add); return; }
 });
 
 // Pausa el carrusel mientras el cursor está encima
@@ -347,20 +517,47 @@ $("lines").addEventListener("click", (e) => {
     else cart.delete(id);
   }
   if (rm) cart.delete(rm.dataset.remove);
-  if (inc || dec || rm) refreshAll();
+  if (inc || dec || rm) { persistCart(); refreshAll(); }
 });
 
 $("openCart").addEventListener("click", () => openCart(true));
 $("closeCart").addEventListener("click", () => openCart(false));
 $("scrim").addEventListener("click", () => openCart(false));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") openCart(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) openCart(false); });
 ["name", "note"].forEach((id) => $(id).addEventListener("input", renderCart));
 $("sendWa").addEventListener("click", (e) => {
   if (itemCount() === 0) {
     e.preventDefault();
     toast("Agrega al menos un producto");
+    return;
+  }
+  e.preventDefault();
+  const destination = waLink(orderText());
+  const payload = orderPayload();
+  const popup = window.open("about:blank", "_blank");
+  if (popup) {
+    popup.document.write("<!doctype html><meta charset='utf-8'><title>Pedido</title><p style='font:16px system-ui;padding:24px'>Guardando tu pedido…</p>");
+    popup.opener = null;
+  }
+  if (window.PSB?.ready) {
+    PSB.trackEvent("confirm_whatsapp");
+    awaitOrderSave();
+  } else {
+    if (popup) { if (!popup.closed) popup.location.href = destination; }
+    else location.href = destination;
+  }
+
+  async function awaitOrderSave() {
+    await Promise.race([PSB.createOrder(payload), new Promise((resolve) => setTimeout(resolve, 2500))]);
+    if (popup) { if (!popup.closed) popup.location.href = destination; }
+    else location.href = destination;
   }
 });
+
+document.querySelectorAll("[data-budget]").forEach((button) => button.addEventListener("click", () => {
+  budget = button.dataset.budget;
+  renderBudget();
+}));
 
 // Mayoreo: modalidad y cálculo
 document.querySelectorAll("[data-mode]").forEach((btn) => {
@@ -455,3 +652,14 @@ $("mejorasForm").addEventListener("submit", (e) => {
 renderRefs();
 renderWholesale();
 refreshAll();
+if (window.PSB?.ready) {
+  PSB.fetchProducts().then((remoteProducts) => {
+    if (!remoteProducts?.length) return;
+    products = remoteProducts;
+    backendCatalogLoaded = true;
+    [...cart.keys()].forEach((id) => { if (!productById(id)) cart.delete(id); });
+    persistCart();
+    renderWholesale();
+    refreshAll();
+  });
+}

@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3">
-  <link rel="stylesheet" href="css/shop.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/shop.css?v=4">
 </head>
 <body class="admin-page">
   <main class="admin wrap">
@@ -27,11 +27,38 @@
 
     <section id="panel" hidden>
       <nav class="adm-tabs" aria-label="Secciones">
-        <button type="button" data-tab="reviews" aria-pressed="true">Reseñas pendientes <span id="pendCount"></span></button>
+        <button type="button" data-tab="summary" aria-pressed="true">Resumen</button>
+        <button type="button" data-tab="orders" aria-pressed="false">Pedidos</button>
+        <button type="button" data-tab="products" aria-pressed="false">Productos</button>
+        <button type="button" data-tab="reviews" aria-pressed="false">Reseñas pendientes <span id="pendCount"></span></button>
         <button type="button" data-tab="chats" aria-pressed="false">Chats</button>
       </nav>
 
-      <section id="tab-reviews" class="adm-tab">
+      <section id="tab-summary" class="adm-tab">
+        <div class="adm-stats">
+          <article class="adm-stat"><span>Eventos últimos 7 días</span><strong id="events7">—</strong></article>
+          <article class="adm-stat"><span>Eventos últimos 30 días</span><strong id="events30">—</strong></article>
+        </div>
+        <h2>5 productos más vistos · últimos 30 días</h2>
+        <ol class="adm-top-products" id="topProducts"><li class="adm-empty">Cargando resumen…</li></ol>
+      </section>
+
+      <section id="tab-orders" class="adm-tab" hidden>
+        <div class="adm-orders-head"><h2>Pedidos</h2><strong id="monthTotal">Total del mes: —</strong></div>
+        <label class="adm-search">Buscar pedido por nombre o número
+          <input id="orderSearch" type="search" autocomplete="off" placeholder="Nombre o UUID del pedido">
+        </label>
+        <div class="adm-list" id="ordersList"></div>
+      </section>
+
+      <section id="tab-products" class="adm-tab" hidden>
+        <div class="adm-products-head"><div><h2>Productos</h2><p class="adm-empty">La copia desde config.js agrega solo los productos faltantes.</p></div>
+          <button type="button" class="btn ghost" id="importProducts">Copiar productos faltantes desde config.js</button>
+        </div>
+        <div class="adm-list" id="productsList"></div>
+      </section>
+
+      <section id="tab-reviews" class="adm-tab" hidden>
         <div class="adm-list" id="pending"></div>
       </section>
 
@@ -51,7 +78,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="backend/migrations/import-products.js?v=1"></script>
+  <script src="js/admin.js?v=4"></script>
 </body>
 </html>

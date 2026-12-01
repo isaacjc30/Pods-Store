@@ -11,6 +11,18 @@ window.onbeforeunload = function () {
 (() => {
   const holiday = document.querySelector("[data-holiday]");
   if (holiday && typeof CONFIG !== "undefined" && CONFIG.holiday?.text) holiday.textContent = CONFIG.holiday.text;
+  const holidayBar = document.querySelector(".xmas-bar");
+  if (holidayBar && holiday && typeof CONFIG !== "undefined") {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const christmas = new Date(now.getFullYear(), 11, 25);
+    if (now > christmas) {
+      holidayBar.hidden = true;
+    } else {
+      const days = Math.ceil((christmas - now) / 86400000);
+      holiday.textContent = `${days} ${days === 1 ? "día" : "días"} para Navidad · ${CONFIG.holiday?.text || ""} · Último pedido para entrega antes del 25`;
+    }
+  }
 
   const socialBar = document.querySelector(".xmas-bar");
   const socialIcons = {
@@ -82,6 +94,13 @@ window.onbeforeunload = function () {
   });
   if (showOnLoad) dialog.showModal();
 })();
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="https://wa.me/"]');
+  if (!link || !window.PSB?.ready) return;
+  const productId = link.dataset.waShare || new URLSearchParams(location.search).get("id") || null;
+  PSB.trackEvent("whatsapp_open", productId);
+});
 
 // Microinteracciones: encabezado con sombra al bajar, revelado al hacer scroll
 // y barra del carrito con el contador y el botón para enviar por WhatsApp.
@@ -250,6 +269,7 @@ window.onbeforeunload = function () {
     clearInterval(poll);
     poll = null;
     if (!open) return;
+    if (backend()) PSB.trackEvent("chat_open");
     const start = () => {
       if (!log.children.length) bubble(greeting, "bot");
       input.focus();
