@@ -17,10 +17,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=3" />
   <link rel="stylesheet" href="css/shop.css?v=3" />
+  <link rel="stylesheet" href="css/glass.css?v=1" />
+  <link rel="stylesheet" href="css/site-visuals.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="img/products/favicon.png" />
 </head>
-<body>
+<body class="mobile-nav-enabled">
 
 <a class="skip-link" href="#main">Saltar al contenido</a>
 
@@ -32,7 +34,7 @@
       <a href="index.html#catalogo">Modelos</a>
       <a href="index.html#ofertas">Ofertas</a>
       <a class="js-wholesale" href="index.html#mayoreo" hidden>Mayoreo y menudeo</a>
-      <a href="index.html#recomendador">Elige tu modelo</a>
+      <a href="index.html#catalogo">Elige tu modelo</a>
       <a href="index.html#preguntas">Preguntas</a>
       <a href="index.html#contacto">Contacto</a>
     </nav>
@@ -260,5 +262,25 @@
 <script src="js/site.js?v=3"></script>
 <script src="js/pwa.js"></script>
 <script src="js/app.js"></script>
+  <nav class="mobile-bottom-nav" data-mobile-nav aria-label="Navegación principal">
+    <span class="mobile-nav-indicator" aria-hidden="true"></span>
+    <button class="mobile-nav-item is-active" type="button" data-mobile-home aria-label="Ir al inicio" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Inicio</span>
+    </button>
+    <a class="mobile-nav-item" data-mobile-section="catalogo" href="index.html#catalogo" aria-label="Ver modelos">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Modelos</span>
+    </a>
+    <a class="mobile-nav-item" data-mobile-section="ofertas" href="index.html#ofertas" aria-label="Ver ofertas">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Ofertas</span>
+    </a>
+    <button class="mobile-nav-item" type="button" data-mobile-cart aria-label="Abrir carrito" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.8l2.4 11a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></svg><span>Carrito</span>
+      <span class="mobile-nav-badge" data-mobile-count aria-hidden="true" hidden>0</span>
+    </button>
+    <a class="mobile-nav-item" data-mobile-help href="https://wa.me/" target="_blank" rel="noopener" aria-label="Abrir ayuda por WhatsApp" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.2-4.4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 9c.4 2.4 2.1 4.1 4.5 4.6"/></svg><span>Ayuda</span>
+    </a>
+  </nav>
+  <script src="js/mobile-nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,249 @@
+/* Ajustes visuales compartidos para las cinco páginas principales. */
+.site-header,
+.site-header.scrolled {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none;
+}
+
+.site-header .bar {
+  width: fit-content !important;
+  max-width: calc(100% - 2 * var(--gutter));
+  min-width: 0;
+  margin-inline: auto;
+  border: 1px solid transparent;
+  background-color: rgba(19, 21, 25, 0.88) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: auto;
+}
+
+.site-header .bar::before {
+  padding: 1.25px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.05)
+  );
+}
+
+.site-header .links {
+  flex: 0 1 auto;
+}
+
+.xmas-bar {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  white-space: nowrap;
+}
+
+.xmas-bar [data-holiday] {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.holiday-countdown {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.welcome-modal:not([open]) {
+  display: none !important;
+}
+
+.welcome-modal[open] {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(860px, calc(100vw - 24px));
+  height: auto;
+  max-width: none;
+  max-height: 88vh;
+  max-height: 88dvh;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: clamp(20px, 4vw, 36px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.welcome-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: flex-end;
+  flex: 0 0 48px;
+  margin: 0 0 4px;
+}
+
+.welcome-message {
+  max-width: 100%;
+  font-size: clamp(1.25rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.snow {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none !important;
+  contain: paint;
+}
+
+.snow,
+.snow * {
+  pointer-events: none !important;
+}
+
+.snow-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10vh;
+  left: var(--snow-x);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  opacity: var(--snow-opacity);
+  animation:
+    snow-fall var(--snow-fall-duration) linear var(--snow-fall-delay) infinite,
+    snow-fade var(--snow-fade-duration) ease-in-out var(--snow-fade-delay) infinite alternate;
+  will-change: transform, opacity;
+}
+
+.snowflake--depth-0 {
+  filter: none;
+}
+
+.snowflake--depth-1 {
+  filter: drop-shadow(0 0 1px rgba(205, 230, 255, 0.28));
+}
+
+.snowflake--depth-2 {
+  filter: drop-shadow(0 0 2px rgba(205, 230, 255, 0.38));
+}
+
+.snowflake-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #eaf5ff;
+  animation: snow-sway var(--snow-sway-duration) ease-in-out var(--snow-sway-delay) infinite alternate;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -10vh, 0);
+  }
+  to {
+    transform: translate3d(0, 110vh, 0);
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(var(--snow-drift) * -0.5));
+  }
+  to {
+    transform: translateX(var(--snow-drift));
+  }
+}
+
+@keyframes snow-fade {
+  from {
+    opacity: var(--snow-opacity);
+  }
+  to {
+    opacity: var(--snow-opacity-low);
+  }
+}
+
+@media (max-width: 759px) {
+  .site-header .bar {
+    width: calc(100% - 4px) !important;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-bar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    min-height: 58px;
+    padding: 8px;
+  }
+
+  .xmas-bar [data-holiday],
+  .holiday-countdown {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .xmas-bar [data-holiday] {
+    font-size: 11px;
+  }
+
+  .holiday-countdown {
+    font-size: clamp(8px, 2.5vw, 9.25px);
+    letter-spacing: -0.035em;
+  }
+
+  .welcome-panel {
+    padding: 18px;
+  }
+
+  .welcome-message {
+    font-size: clamp(1.05rem, 5vw, 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none !important;
+  }
+}

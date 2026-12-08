@@ -1,0 +1,95 @@
+/* Ajustes compartidos para la portada y las fichas de producto. */
+header.site-header,
+header.site-header.scrolled {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header .bar {
+  width: fit-content;
+  max-width: min(1200px, calc(100% - 2 * var(--gutter)));
+}
+
+.site-header.scrolled .bar {
+  background-color: var(--glass-surface);
+  background-image: var(--glass-top-glow);
+}
+
+.site-header .links {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 759px) {
+  .site-header .bar {
+    width: calc(100% - 4px);
+    max-width: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+.xmas-bar {
+  flex-wrap: nowrap;
+}
+
+.holiday-countdown {
+  min-width: 33em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .xmas-bar {
+    min-height: 58px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding: 8px;
+  }
+
+  .xmas-bar [data-holiday],
+  .holiday-countdown {
+    flex: 0 0 100%;
+    width: 100%;
+    text-align: center;
+  }
+
+  .holiday-countdown {
+    min-width: 0;
+    font-size: clamp(9.7px, 2.7vw, 10.5px);
+    letter-spacing: -0.03em;
+  }
+}
+
+.welcome-modal {
+  width: 100%;
+}
+
+.welcome-panel {
+  padding-top: clamp(82px, 8vw, 96px);
+}
+
+.welcome-close {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+}
+
+.welcome-message {
+  font-size: clamp(28px, 6vw, 68px);
+}
+
+@media (max-width: 640px) {
+  .welcome-panel {
+    padding-top: 78px;
+  }
+
+  .welcome-message {
+    font-size: clamp(24px, 7vw, 38px);
+  }
+}

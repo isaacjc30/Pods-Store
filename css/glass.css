@@ -1,0 +1,1531 @@
+:root {
+  --glass-surface: rgba(23, 25, 29, 0.88);
+  --glass-strong: rgba(21, 23, 27, 0.9);
+  --glass-soft: rgba(255, 255, 255, 0.045);
+  --glass-specular: rgba(255, 255, 255, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-top-glow: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 42%);
+  --glass-blur: none;
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --glass-inset: inset 0 1px 0 var(--glass-highlight);
+  --glass-curve: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-curve-action: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --glass-touch: 180ms;
+  --glass-state: 320ms;
+  --glass-panel-time: 280ms;
+  --glass-muted: #c5cbd3;
+  --bg: #121212;
+  --soft: rgba(255, 255, 255, 0.035);
+  --surface: var(--glass-surface);
+  --line: rgba(255, 255, 255, 0.16);
+  --ink: #f7f8fa;
+  --muted: var(--glass-muted);
+  --accent: #b45060;
+  --on-accent: #ffffff;
+  --xmas-green: #587563;
+  --xmas-gold: #c5a86f;
+  --radius: 22px;
+}
+
+html {
+  scroll-padding-top: 104px;
+}
+
+/* Barra navideña de cristal, discreta y legible sobre el fondo oscuro. */
+.xmas-bar {
+  width: min(920px, calc(100% - 4px));
+  min-height: 48px;
+  margin: 10px auto 0;
+  padding: 8px 18px;
+  border: 1px solid var(--glass-specular);
+  border-radius: 9999px;
+  background: linear-gradient(
+    110deg,
+    rgba(48, 82, 63, 0.88),
+    rgba(91, 48, 56, 0.88) 52%,
+    rgba(48, 82, 63, 0.88)
+  );
+  color: #ffffff;
+  box-shadow: var(--glass-inset), 0 10px 28px rgba(0, 0, 0, 0.2);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+.xmas-bar .orn {
+  color: #e1c77f;
+}
+
+.holiday-countdown {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Encabezado flotante con espacio alrededor y controles completos en celular. */
+.site-header {
+  z-index: 50;
+  padding-top: 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
+  pointer-events: none;
+}
+
+.site-header.scrolled {
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header .bar {
+  position: relative;
+  width: min(1200px, calc(100% - 4px));
+  min-height: 66px;
+  margin: 0 auto;
+  padding: 7px 12px 7px 16px;
+  gap: clamp(8px, 1.4vw, 18px);
+  border: 1px solid var(--glass-specular);
+  border-radius: 9999px;
+  background-color: var(--glass-surface);
+  background-image: var(--glass-top-glow);
+  color: var(--ink);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  pointer-events: auto;
+}
+
+.site-header.scrolled .bar {
+  background: rgba(26, 29, 34, 0.84);
+}
+
+.site-header .brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.site-header .links {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  gap: clamp(10px, 1.35vw, 20px);
+}
+
+.site-header .links a {
+  color: #e1e4e9;
+  transition: color var(--glass-state) var(--glass-curve);
+}
+
+.site-header .links a::after {
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--glass-state) var(--glass-curve);
+}
+
+.site-header .links a:hover::after {
+  transform: scaleX(1);
+}
+
+.site-header .links #quoteNav:not([hidden]) {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.site-header .cart-btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  border: 1px solid var(--glass-specular);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve),
+    border-color var(--glass-state) var(--glass-curve);
+}
+
+.site-header .cart-btn b,
+#cartCount {
+  font-variant-numeric: tabular-nums;
+  border-radius: 9999px;
+}
+
+.site-header .menu-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-color: var(--glass-specular);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve);
+}
+
+.menu-btn span {
+  transition:
+    transform var(--glass-state) var(--glass-curve),
+    opacity var(--glass-state) var(--glass-curve);
+}
+
+.menu-open .links {
+  top: calc(100% + 9px);
+  right: 0;
+  left: 0;
+  width: min(640px, 100%);
+  margin-inline: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--glass-specular);
+  border-radius: 24px;
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.menu-open .links a {
+  width: 100%;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f7f8fa;
+}
+
+.menu-open .links a:last-child {
+  border-bottom: 0;
+}
+
+.menu-open .links a::after {
+  display: none;
+}
+
+/* Tarjetas con borde especular; el catálogo permanece nítido y sin desenfoque. */
+.card {
+  border-color: var(--glass-specular);
+  border-radius: 22px;
+  background-color: var(--glass-surface);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-inset);
+  transition:
+    transform var(--glass-state) var(--glass-curve),
+    border-color var(--glass-state) var(--glass-curve);
+}
+
+.chip {
+  border-radius: 9999px;
+}
+
+.card:hover {
+  transform: none;
+  border-color: var(--glass-specular);
+}
+
+.art-svg {
+  animation: none;
+}
+
+.card .price,
+.price,
+.price-old,
+.quick-price,
+.num,
+.qty,
+.qty input,
+.qty-box input,
+.total,
+.adm-stat strong,
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: var(--glass-inset), 0 18px 38px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* Capas flotantes con relleno oscuro y sombra ligera, sin desenfoque. */
+.scrim {
+  background: rgba(5, 7, 10, 0.58);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: opacity var(--glass-state) var(--glass-curve);
+}
+
+.drawer {
+  top: max(10px, env(safe-area-inset-top, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100vw - 20px));
+  padding: max(20px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(18px, env(safe-area-inset-bottom, 0px))
+    max(18px, env(safe-area-inset-left, 0px));
+  border: 1px solid var(--glass-specular);
+  border-radius: 24px;
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transform: translateX(calc(100% + 24px));
+  transition: transform var(--glass-panel-time) var(--glass-curve);
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head h3 {
+  margin-block: 0;
+}
+
+.close,
+.qty button,
+.gallery-controls button,
+.wa-chips button,
+.wa-form button,
+.adm-tabs button,
+.chat-item,
+.quick-close,
+.quick-main button {
+  border-color: var(--glass-specular);
+  background-color: rgba(255, 255, 255, 0.07);
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve),
+    border-color var(--glass-state) var(--glass-curve),
+    color var(--glass-state) var(--glass-curve);
+}
+
+.field input,
+.field textarea,
+.wa-form input,
+.review-form input,
+.review-form select,
+.review-form textarea,
+.tracking-form input,
+.editor-form input:not([type="checkbox"]),
+.editor-form textarea,
+.editor-form select,
+.quick-reply-card input,
+.quick-reply-card textarea,
+#quotesList select,
+.adm-search input,
+.product-edit-card input:not([type="checkbox"]),
+.product-edit-card textarea,
+.adm-order-controls input,
+.adm-order-controls select {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(12, 14, 17, 0.68);
+  color: #f7f8fa;
+}
+
+.drawer .total {
+  border-color: rgba(255, 255, 255, 0.24);
+  font-variant-numeric: tabular-nums;
+}
+
+.toast {
+  border-color: var(--glass-specular);
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  color: #ffffff;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: transform var(--glass-state) var(--glass-curve);
+}
+
+.cart-dock {
+  left: 12px;
+  right: 84px;
+  border: 1px solid var(--glass-specular);
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  color: #ffffff;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: rise var(--glass-state) var(--glass-curve) backwards;
+}
+
+.dock-text,
+.dock-text b,
+.cart-dock [data-dock-count] {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-btn {
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  background: #ffffff;
+  color: #17191d;
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve),
+    color var(--glass-state) var(--glass-curve);
+}
+
+/* Chat de WhatsApp y burbujas conservan contraste sobre el cristal oscuro. */
+.wa-chat {
+  border-color: var(--glass-specular);
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: wa-in var(--glass-panel-time) var(--glass-curve) backwards;
+}
+
+.wa-head {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(45, 78, 59, 0.92);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.wa-head small {
+  opacity: 1;
+  color: #f1f5f2;
+}
+
+.wa-log {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(180, 80, 96, 0.09), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(88, 117, 99, 0.13), transparent 50%),
+    rgba(15, 17, 20, 0.82);
+}
+
+.wa-msg.me {
+  background: #35644a;
+  color: #ffffff;
+}
+
+.wa-msg {
+  animation-duration: var(--glass-touch);
+  animation-timing-function: var(--glass-curve);
+}
+
+.wa-chips button,
+.wa-form button {
+  color: #ffffff;
+}
+
+.wa-open {
+  background: #35644a;
+  color: #ffffff;
+  transition:
+    background-color var(--glass-state) var(--glass-curve),
+    color var(--glass-state) var(--glass-curve);
+}
+
+.chat-bubble small {
+  opacity: 1;
+}
+
+.wa-float {
+  z-index: 46;
+  background: #25d366;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 12px 28px rgba(0, 0, 0, 0.3);
+  animation: none;
+  transition: transform var(--glass-touch) var(--glass-curve-action);
+}
+
+.wa-float svg {
+  fill: #092415;
+}
+
+/* Modal de bienvenida y ficha rápida con paneles de cristal. */
+.welcome-modal {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border: 0;
+  background: transparent;
+}
+
+.welcome-modal::backdrop,
+.quick-dialog::backdrop {
+  background: rgba(5, 7, 10, 0.7);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.welcome-modal[open] {
+  animation: fade-in var(--glass-state) var(--glass-curve) both;
+}
+
+.welcome-panel {
+  width: min(860px, 100%);
+  min-height: min(420px, calc(100dvh - 36px));
+  padding: clamp(28px, 7vw, 72px);
+  border: 1px solid var(--glass-specular);
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 42%),
+    radial-gradient(ellipse at 12% 5%, rgba(180, 80, 96, 0.12), transparent 54%),
+    radial-gradient(ellipse at 90% 92%, rgba(88, 117, 99, 0.15), transparent 55%),
+    var(--glass-strong);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: rise var(--glass-panel-time) var(--glass-curve) 50ms backwards;
+}
+
+.welcome-close {
+  border-color: var(--glass-specular);
+  background: rgba(24, 27, 32, 0.82);
+  box-shadow: var(--glass-inset);
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve);
+}
+
+.quick-dialog {
+  border-color: var(--glass-specular);
+  border-radius: 24px;
+  background-color: var(--glass-strong);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.quick-dialog[open] {
+  animation: wa-in var(--glass-panel-time) var(--glass-curve) backwards;
+}
+
+.quick-close {
+  background: rgba(24, 27, 32, 0.9);
+  color: #ffffff;
+}
+
+/* La cotización y las superficies administrativas comparten borde refractado. */
+.wholesale-quote-section,
+.whole-box,
+.first-steps,
+.adm-help,
+.adm-stat,
+.adm-card,
+.chat-thread,
+.review-box,
+.tracking-result,
+.community-box,
+.benefit,
+.info-card,
+.step,
+.faq-list .acc,
+.db-review {
+  border-color: var(--glass-specular);
+  background-color: var(--glass-surface);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-inset);
+}
+
+.wholesale-quote-section {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 32px);
+  border: 1px solid var(--glass-specular);
+  border-radius: 24px;
+}
+
+.adm-tabs button[aria-pressed="true"],
+.filters .chip[aria-pressed="true"],
+.filters .chip.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.card .add,
+.card .add[disabled],
+.btn.primary,
+.wa-form button {
+  color: #ffffff;
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve),
+    border-color var(--glass-state) var(--glass-curve),
+    color var(--glass-state) var(--glass-curve);
+}
+
+.card .add[disabled] {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #333333;
+  color: #c5cbd3;
+  opacity: 1;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #c5cbd3;
+  opacity: 1;
+}
+
+.search input::placeholder {
+  color: #c5cbd3;
+  opacity: 1;
+}
+
+.btn.ghost,
+.cart-btn,
+.chip,
+.menu-btn,
+.dock-btn,
+.close,
+.qty button,
+.gallery-controls button,
+.wa-chips button,
+.wa-form button,
+.adm-tabs button,
+.welcome-close,
+.quick-close,
+.quick-main button {
+  transition:
+    transform var(--glass-touch) var(--glass-curve-action),
+    background-color var(--glass-state) var(--glass-curve),
+    border-color var(--glass-state) var(--glass-curve),
+    color var(--glass-state) var(--glass-curve);
+}
+
+.btn:active,
+.add:active,
+.cart-btn:active,
+.chip:active,
+.menu-btn:active,
+.dock-btn:active,
+.close:active,
+.qty button:active,
+.gallery-controls button:active,
+.wa-chips button:active,
+.wa-form button:active,
+.adm-tabs button:active,
+.welcome-close:active,
+.quick-close:active,
+.quick-main button:active {
+  transform: scale(0.97);
+}
+
+.wa-launch:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .xmas-bar {
+    width: calc(100% - 4px);
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 2px;
+    border-radius: 24px;
+    font-size: 12px;
+  }
+
+  .xmas-bar [data-holiday],
+  .holiday-countdown {
+    flex: 0 0 100%;
+    width: 100%;
+    text-align: center;
+  }
+
+  .site-header .bar {
+    width: calc(100% - 4px);
+    min-height: 58px;
+    padding: 6px 8px 6px 11px;
+    gap: 8px;
+  }
+
+  .site-header .brand {
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+  }
+
+  .site-header .brand .logo {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .site-header .cart-btn {
+    min-height: 40px;
+    padding: 7px 9px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .site-header .menu-btn {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .cart-dock {
+    right: 12px;
+    bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 76px));
+    gap: 8px;
+    padding: 7px;
+    border-radius: 24px;
+  }
+
+  .dock-text {
+    flex: 1 1 40%;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .dock-btn {
+    flex: 1 1 58%;
+    max-width: 60%;
+    padding: 9px 10px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .wa-chat {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 76px));
+    height: min(68dvh, 520px);
+  }
+
+  .welcome-modal {
+    padding: 12px;
+  }
+
+  .welcome-panel {
+    min-height: min(360px, calc(100dvh - 24px));
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .bar {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+
+  .site-header .brand {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .site-header .brand .logo {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .site-header .cart-btn {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+
+  .site-header .menu-btn {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .cart-dock {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+@media (min-width: 700px) {
+  .cart-dock {
+    right: 96px;
+    width: 380px;
+  }
+}
+
+/* Con movimiento reducido no se ejecutan transiciones ni animaciones. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .card:hover,
+  .btn:active,
+  .add:active,
+  .cart-btn:active,
+  .chip:active,
+  .menu-btn:active,
+  .dock-btn:active,
+  .wa-launch:active {
+    transform: none;
+  }
+}
+
+/* El efecto se concentra en el contorno; los rellenos quedan oscuros y limpios. */
+.xmas-bar {
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(24, 27, 31, 0.9);
+  background-image:
+    var(--glass-top-glow),
+    linear-gradient(110deg, rgba(63, 86, 70, 0.2), rgba(80, 52, 57, 0.18) 52%, rgba(63, 86, 70, 0.2));
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.xmas-bar .orn {
+  color: #c8b780;
+}
+
+.site-header .bar {
+  background-color: rgba(19, 21, 25, 0.9);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.site-header.scrolled .bar {
+  background-color: rgba(19, 21, 25, 0.92);
+  background-image: var(--glass-top-glow);
+}
+
+.menu-open .links {
+  background-color: rgba(21, 23, 27, 0.9);
+}
+
+.menu-open .links {
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(23, 25, 29, 0.88);
+  background-image: var(--glass-top-glow);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  }
+}
+
+.scrim {
+  background: rgba(5, 7, 10, 0.52);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.drawer,
+.toast,
+.cart-dock,
+.wa-chat {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(21, 23, 27, 0.9);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.drawer {
+  border-radius: 24px;
+}
+
+.welcome-modal::backdrop,
+.quick-dialog::backdrop {
+  background: rgba(5, 7, 10, 0.68);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.welcome-panel {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(21, 23, 27, 0.9);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.quick-dialog {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(21, 23, 27, 0.9);
+  background-image: var(--glass-top-glow);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.wholesale-quote-section,
+.whole-box,
+.first-steps,
+.adm-help,
+.adm-stat,
+.adm-card,
+.chat-thread,
+.review-box,
+.tracking-result,
+.community-box,
+.benefit,
+.info-card,
+.step,
+.faq-list .acc,
+.db-review {
+  position: relative;
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(23, 25, 29, 0.88);
+  background-image: var(--glass-top-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* El degradado enmascarado dibuja únicamente el borde especular. */
+.xmas-bar,
+.site-header .bar,
+.menu-open .links,
+.card,
+.drawer,
+.toast,
+.cart-dock,
+.wa-chat,
+.welcome-panel,
+.quick-dialog,
+.wholesale-quote-section,
+.whole-box,
+.first-steps,
+.adm-help,
+.adm-stat,
+.adm-card,
+.chat-thread,
+.review-box,
+.tracking-result,
+.community-box,
+.benefit,
+.info-card,
+.step,
+.faq-list .acc,
+.db-review,
+.mobile-bottom-nav {
+  isolation: isolate;
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .xmas-bar,
+  .site-header .bar,
+  .menu-open .links,
+  .card,
+  .drawer,
+  .toast,
+  .cart-dock,
+  .wa-chat,
+  .welcome-panel,
+  .quick-dialog,
+  .wholesale-quote-section,
+  .whole-box,
+  .first-steps,
+  .adm-help,
+  .adm-stat,
+  .adm-card,
+  .chat-thread,
+  .review-box,
+  .tracking-result,
+  .community-box,
+  .benefit,
+  .info-card,
+  .step,
+  .faq-list .acc,
+  .db-review,
+  .mobile-bottom-nav {
+    border-color: transparent;
+  }
+
+  .card:hover {
+    border-color: transparent;
+  }
+
+  .xmas-bar::before,
+  .site-header .bar::before,
+  .menu-open .links::before,
+  .card::before,
+  .drawer::before,
+  .toast::before,
+  .cart-dock::before,
+  .wa-chat::before,
+  .welcome-panel::before,
+  .quick-dialog::before,
+  .wholesale-quote-section::before,
+  .whole-box::before,
+  .first-steps::before,
+  .adm-help::before,
+  .adm-stat::before,
+  .adm-card::before,
+  .chat-thread::before,
+  .review-box::before,
+  .tracking-result::before,
+  .community-box::before,
+  .benefit::before,
+  .info-card::before,
+  .step::before,
+  .faq-list .acc::before,
+  .db-review::before,
+  .mobile-bottom-nav::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.045));
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    transition: opacity var(--glass-touch) var(--glass-curve);
+  }
+}
+
+/* Barra inferior de cinco accesos, visible solo debajo de 760 px. */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  z-index: 39;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width: min(520px, calc(100vw - 24px));
+  min-height: 68px;
+  padding: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  background-color: rgba(21, 23, 27, 0.9);
+  background-image: var(--glass-top-glow);
+  color: #c5cbd3;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.18), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: translate3d(-50%, 0, 0);
+  transition:
+    transform var(--glass-state) var(--glass-curve),
+    opacity var(--glass-state) var(--glass-curve);
+}
+
+.mobile-nav-item {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+  min-height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px 5px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--glass-touch) var(--glass-curve-action);
+}
+
+.mobile-nav-item svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-nav-item > span:not(.mobile-nav-badge) {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mobile-nav-item.is-active {
+  color: #ffffff;
+}
+
+.mobile-nav-item:focus-visible {
+  z-index: 5;
+  border-radius: 12px;
+  outline: 2px solid #c5a86f;
+  outline-offset: 1px;
+}
+
+.mobile-nav-item:active {
+  transform: scale(0.97);
+}
+
+.mobile-nav-indicator {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  left: 0;
+  width: 24px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1px 5px rgba(255, 255, 255, 0.14);
+  transform: translate3d(var(--mobile-nav-indicator-x, 0px), 0, 0);
+  transition: transform 240ms var(--glass-curve);
+  pointer-events: none;
+}
+
+.mobile-nav-badge {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 8px);
+  display: inline-grid;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 9999px;
+  background: #f1f3f5;
+  color: #17191d;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-nav-badge[hidden] {
+  display: none;
+}
+
+.mobile-nav-badge.is-bouncing {
+  animation: mobile-badge-bounce 150ms cubic-bezier(0.34, 1.28, 0.64, 1);
+}
+
+@keyframes mobile-badge-bounce {
+  0% { transform: scale(0.86); }
+  68% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.mobile-bottom-nav.is-keyboard,
+.mobile-bottom-nav.is-help-open {
+  transform: translate3d(-50%, calc(100% + 28px), 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 759px) {
+  body.mobile-nav-enabled {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+  }
+
+  .site-header .menu-btn {
+    display: none;
+  }
+
+  .site-header .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 64px;
+    padding: 8px 8px 8px 12px;
+  }
+
+  .site-header .brand {
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+  }
+
+  .site-header .brand .logo {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .site-header .cart-btn {
+    min-height: 44px;
+  }
+
+  .site-header .cart-btn #cartCount,
+  .site-header .cart-btn b {
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    background: #f1f3f5;
+    color: #17191d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-help-btn {
+    display: inline-grid;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.055);
+    color: #f7f8fa;
+    cursor: pointer;
+    transition: transform var(--glass-touch) var(--glass-curve-action);
+  }
+
+  .mobile-help-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-help-btn:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-help-btn:focus-visible,
+  .mobile-help-heading button:focus-visible,
+  .mobile-help-options a:focus-visible,
+  .mobile-help-options button:focus-visible {
+    outline: 2px solid #f1f3f5;
+    outline-offset: 2px;
+  }
+
+  .wa-float {
+    display: none;
+  }
+
+  .cart-dock,
+  .wa-chat {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+
+  .mobile-bottom-nav {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    width: auto;
+    min-height: 80px;
+    padding: 8px;
+    gap: 4px;
+    border-width: 1px;
+    border-radius: 24px;
+    background-color: rgba(21, 23, 27, 0.9);
+    background-image: var(--glass-top-glow);
+    color: #d3d8df;
+    box-shadow: 0 7px 22px rgba(0, 0, 0, 0.22), var(--glass-inset);
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    transform: translate3d(0, 0, 0);
+  }
+
+  .mobile-nav-item {
+    min-height: 60px;
+    padding: 8px 4px 4px;
+    gap: 4px;
+    border-radius: 15px;
+  }
+
+  .mobile-nav-item svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mobile-nav-indicator {
+    top: 8px;
+  }
+
+  .mobile-bottom-nav.is-keyboard,
+  .mobile-bottom-nav.is-help-open {
+    transform: translate3d(0, calc(100% + 28px), 0);
+  }
+
+  .mobile-help-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    width: min(100%, 540px);
+    max-width: 540px;
+    max-height: min(78dvh, 560px);
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f7f8fa;
+  }
+
+  .mobile-help-sheet:not([open]) {
+    display: none;
+  }
+
+  .mobile-help-sheet[open] {
+    display: block;
+  }
+
+  .mobile-help-sheet {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      transform 240ms var(--glass-curve),
+      opacity 240ms var(--glass-curve);
+  }
+
+  .mobile-help-sheet.is-open {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .mobile-help-sheet.is-closing {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  .mobile-help-sheet::backdrop {
+    background: rgba(5, 7, 10, 0.58);
+    opacity: 0;
+    transition: opacity 180ms var(--glass-curve);
+  }
+
+  .mobile-help-sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  .mobile-help-panel {
+    position: relative;
+    isolation: isolate;
+    max-height: min(78dvh, 560px);
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px 24px 0 0;
+    background-color: rgba(23, 25, 29, 0.9);
+    background-image: var(--glass-top-glow);
+    color: #f7f8fa;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28), var(--glass-inset);
+  }
+
+  .mobile-help-handle {
+    width: 36px;
+    height: 4px;
+    margin: 4px auto 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.38);
+  }
+
+  .mobile-help-heading {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-bottom: 8px;
+  }
+
+  .mobile-help-heading h2 {
+    margin: 0;
+    color: #f7f8fa;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .mobile-help-heading button {
+    display: grid;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.055);
+    color: #f7f8fa;
+    font: 400 26px/1 "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    transition: transform var(--glass-touch) var(--glass-curve-action);
+  }
+
+  .mobile-help-heading button:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-help-options {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 4px;
+  }
+
+  .mobile-help-options a,
+  .mobile-help-options button {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    color: #f7f8fa;
+    font: 600 15px/1.3 "Inter", system-ui, sans-serif;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform var(--glass-touch) var(--glass-curve-action);
+  }
+
+  .mobile-help-options a:hover,
+  .mobile-help-options button:hover {
+    transform: translateY(-1px);
+  }
+
+  .mobile-help-options a::after,
+  .mobile-help-options button::after {
+    content: "→";
+    color: #d3d8df;
+    font-size: 18px;
+    line-height: 1;
+  }
+}
+
+@media (min-width: 760px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bottom-nav,
+  .mobile-nav-item,
+  .mobile-nav-indicator {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .mobile-nav-item:active {
+    transform: none;
+  }
+
+  .mobile-nav-badge.is-bouncing {
+    animation: none !important;
+  }
+
+  .mobile-help-btn,
+  .mobile-help-options a,
+  .mobile-help-options button,
+  .mobile-help-sheet,
+  .mobile-help-sheet::backdrop {
+    transition: none !important;
+  }
+
+  .mobile-help-options a:hover,
+  .mobile-help-options button:hover,
+  .mobile-help-btn:active {
+    transform: none;
+  }
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .mobile-help-panel {
+    border-color: transparent;
+  }
+
+  .mobile-help-panel::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.045));
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+
+@media (min-width: 760px) {
+  .mobile-help-btn,
+  .mobile-help-sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .bar {
+    grid-template-columns: minmax(0, 1fr) 44px auto;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .site-header .brand {
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .site-header .brand .logo {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .mobile-help-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
