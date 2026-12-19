@@ -163,7 +163,10 @@ function imgFail(el) {
 function slideshowHTML(p) {
   const start = slideIndex.get(p.id) || 0;
   const slides = p.images
-    .map((src, i) => `<img src="${src}" alt="${esc(p.name)}, foto ${i + 1}" loading="lazy" class="${i === start ? "on" : ""}" onerror="imgFail(this)">`)
+    .map((src, i) => {
+      const image = responsiveImage(src);
+      return `<img src="${esc(image.src)}"${image.srcset ? ` srcset="${esc(image.srcset)}" sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 300px"` : ""} alt="${esc(p.name)}, foto ${i + 1}" width="960" height="1200" loading="lazy" class="${i === start ? "on" : ""}" onerror="imgFail(this)">`;
+    })
     .join("");
   const dots = p.images.length > 1
     ? `<div class="dots">${p.images.map((_, i) => `<button class="dot ${i === start ? "on" : ""}" data-i="${i}" aria-label="Ver foto ${i + 1}"></button>`).join("")}</div>`
@@ -235,7 +238,8 @@ function bundleCardHTML(bundle) {
   const canAdd = (cart.get(bundleKey(bundle.id)) || 0) < bundleMaxQuantity(bundle, bundleKey(bundle.id));
   const available = bundleMaxQuantity(bundle) > 0;
   const included = componentNames.map((p) => esc(p.name)).join(", ");
-  const image = bundle.image ? `<div class="card-img bundle-image"><img src="${esc(bundle.image)}" alt="${esc(bundle.name)}" loading="lazy"></div>` : `<div class="card-img card-ph"><span>Paquete</span></div>`;
+  const bundleImage = bundle.image ? responsiveImage(bundle.image) : null;
+  const image = bundleImage ? `<div class="card-img bundle-image"><img src="${esc(bundleImage.src)}"${bundleImage.srcset ? ` srcset="${esc(bundleImage.srcset)}" sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 300px"` : ""} alt="${esc(bundle.name)}" width="960" height="1200" loading="lazy"></div>` : `<div class="card-img card-ph"><span>Paquete</span></div>`;
   return `<article class="card bundle-card" data-bundle-card="${esc(bundle.id)}">
     ${image}<div class="card-meta"><span class="avail ${available ? "" : "off"}"><i></i> ${available ? "Disponible" : "Agotado"}</span><span class="tag">Paquete</span></div>
     <h3>${esc(bundle.name)}</h3><p>${included}</p>
@@ -367,7 +371,7 @@ function renderRefs() {
   $("refGrid").innerHTML = CONFIG.reviews.length
     ? CONFIG.reviews.map((r) => `
       <figure class="shot">
-        <img src="${r.src}" alt="Mensaje de un comprador con calificación de ${r.rating} de 5" loading="lazy" onerror="this.closest('.shot').remove()">
+        <img src="${esc(responsiveImage(r.src).src)}" srcset="${esc(responsiveImage(r.src).srcset)}" sizes="(max-width: 700px) 90vw, 640px" alt="Mensaje de un comprador con calificación de ${r.rating} de 5" width="640" height="1207" loading="lazy" onerror="this.closest('.shot').remove()">
         <figcaption class="rating"><span class="stars" aria-hidden="true">★★★★★</span> <strong>${r.rating}</strong> de 5</figcaption>
       </figure>`).join("")
     : `<figure class="empty-slot"><p>Pronto publicaremos mensajes de compradores.</p></figure>`;
@@ -488,10 +492,11 @@ function openQuick(id, invoker) {
   rememberProduct(id);
   if (window.PSB?.ready) PSB.trackEvent("product_view", id);
   const images = p.images || [];
+  const mainImage = images.length ? responsiveImage(images[0]) : null;
   const gallery = images.length ? `
     <div class="quick-gallery">
-      <div class="quick-main"><button type="button" data-q-prev aria-label="Foto anterior">‹</button><img id="quickImage" src="${esc(images[0])}" alt="${esc(p.name)}, foto 1"><button type="button" data-q-next aria-label="Foto siguiente">›</button></div>
-      ${images.length > 1 ? `<div class="quick-thumbs" role="group" aria-label="Fotos de ${esc(p.name)}">${images.map((src, i) => `<button type="button" data-q-index="${i}" aria-label="Ver foto ${i + 1}" class="${i === 0 ? "on" : ""}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
+      <div class="quick-main"><button type="button" data-q-prev aria-label="Foto anterior">‹</button><img id="quickImage" src="${esc(mainImage.src)}"${mainImage.srcset ? ` srcset="${esc(mainImage.srcset)}" sizes="(max-width: 700px) 85vw, 45vw"` : ""} alt="${esc(p.name)}, foto 1" width="960" height="960"><button type="button" data-q-next aria-label="Foto siguiente">›</button></div>
+      ${images.length > 1 ? `<div class="quick-thumbs" role="group" aria-label="Fotos de ${esc(p.name)}">${images.map((src, i) => { const image = responsiveImage(src); return `<button type="button" data-q-index="${i}" aria-label="Ver foto ${i + 1}" class="${i === 0 ? "on" : ""}"><img src="${esc(image.src)}" srcset="${esc(image.srcset)}" sizes="64px" alt="" width="64" height="64" loading="lazy"></button>`; }).join("")}</div>` : ""}
     </div>` : `<div class="quick-placeholder">${esc(p.tag)}</div>`;
   $("quickContent").innerHTML = `${gallery}
     <div class="quick-info"><p class="tag">${esc(p.tag)}</p><h2 id="quickTitle">${esc(p.name)}</h2>
@@ -510,7 +515,15 @@ function stepQuick(dir) {
   if (!p?.images?.length) return;
   quickIndex = (quickIndex + dir + p.images.length) % p.images.length;
   const image = $("quickImage");
-  image.src = p.images[quickIndex];
+  const responsive = responsiveImage(p.images[quickIndex]);
+  image.src = responsive.src;
+  if (responsive.srcset) {
+    image.srcset = responsive.srcset;
+    image.sizes = "(max-width: 700px) 85vw, 45vw";
+  } else {
+    image.removeAttribute("srcset");
+    image.removeAttribute("sizes");
+  }
   image.alt = `${p.name}, foto ${quickIndex + 1}`;
   $("quickContent").querySelectorAll("[data-q-index]").forEach((button, i) => button.classList.toggle("on", i === quickIndex));
 }

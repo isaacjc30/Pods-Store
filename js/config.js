@@ -16,6 +16,33 @@ const PHOTO_FILES = {
   magsafe: ["magsafe.jpg", "magsafe-1.jpg"],
 };
 const photos = (id) => (PHOTO_FILES[id] || []).map((f) => `img/products/${f}`);
+const IMAGE_MAX_WIDTHS = {
+  "img/products/max-11.jpg": 736,
+  "img/products/max-3.jpg": 736,
+  "img/products/max-4.jpg": 736,
+  "img/products/max.jpg": 736,
+  "img/products/meta-5.jpg": 736,
+  "img/products/meta.jpg": 736,
+  "img/products/pro2-2.jpg": 640,
+  "img/products/series-11-nike-2.jpg": 375,
+  "img/reviews/resena1.jpg": 640,
+  "img/reviews/resena2.jpg": 640,
+  "img/reviews/resena3.jpg": 640,
+};
+const responsiveImage = (src) => {
+  const path = String(src || "");
+  if (!/^img\/(products|reviews)\//i.test(path) || !/\.(jpe?g|png|webp)$/i.test(path)) {
+    return { src: path, srcset: "", sizes: "" };
+  }
+  const base = path.replace(/\.(jpe?g|png|webp)$/i, "");
+  const maxWidth = IMAGE_MAX_WIDTHS[path.toLowerCase()] || 960;
+  const widths = [...new Set([160, 480, maxWidth].filter((width) => width <= maxWidth))];
+  return {
+    src: `${base}-${maxWidth}.webp`,
+    srcset: widths.map((width) => `${base}-${width}.webp ${width}w`).join(", "),
+    sizes: "(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 480px",
+  };
+};
 
 const CONFIG = {
   brand: "Pods Store MX",

@@ -9,15 +9,15 @@
   "theme_color": "#121212",
   "icons": [
     {
-      "src": "img/products/favicon.png",
-      "sizes": "500x500",
+      "src": "img/products/favicon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "img/products/logo.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "src": "img/products/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
