@@ -35,7 +35,7 @@ function render() {
   const thumbs = images
     .map((src, i) => {
       const image = responsiveImage(src);
-      return `<button class="thumb ${i === 0 ? "on" : ""}" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${image.src}" srcset="${image.srcset}" sizes="64px" alt="" width="64" height="64" loading="lazy" onerror="this.parentElement.remove()"></button>`;
+      return `<button class="thumb ${i === 0 ? "on" : ""}" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${image.src}" srcset="${image.srcset}" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></button>`;
     })
     .join("");
   const mainImage = images.length ? responsiveImage(images[0]) : null;
@@ -43,7 +43,7 @@ function render() {
   $("product").innerHTML = `
     <div class="pdp">
       ${images.length ? `<div class="gallery">
-        ${images[0] ? `<div class="main-img" style="--bg:url('${absUrl(mainImage.src)}')">${images.length > 1 ? '<button type="button" class="gallery-arrow prev" aria-label="Foto anterior">‹</button>' : ""}<img id="mainImg" src="${mainImage.src}" srcset="${mainImage.srcset}" sizes="(max-width: 700px) 100vw, 50vw" width="960" height="1200" alt="${esc(product.name)}, foto 1" onerror="this.closest('.gallery').remove()">${images.length > 1 ? '<button type="button" class="gallery-arrow next" aria-label="Foto siguiente">›</button>' : ""}</div>` : ""}
+        ${images[0] ? `<div class="main-img" style="--bg:url('${absUrl(mainImage.src)}')">${images.length > 1 ? '<button type="button" class="gallery-arrow prev" aria-label="Foto anterior">‹</button>' : ""}<img id="mainImg" src="${mainImage.src}" srcset="${mainImage.srcset}" sizes="(max-width: 700px) 100vw, 50vw" width="960" height="1200" decoding="async" alt="${esc(product.name)}, foto 1" onerror="this.closest('.gallery').remove()">${images.length > 1 ? '<button type="button" class="gallery-arrow next" aria-label="Foto siguiente">›</button>' : ""}</div>` : ""}
         ${images.length > 1 ? `<div class="thumbs" role="group" aria-label="Fotos del producto">${thumbs}</div>` : ""}
       </div>` : ""}
 
@@ -181,7 +181,7 @@ function renderRelated() {
   const others = products.filter((p) => p.id !== product.id);
   $("related").innerHTML = others.map((p) => `
     <article class="card">
-      ${(p.images || [])[0] ? `<div class="card-img" style="--bg:url('${absUrl(responsiveImage(p.images[0]).src)}')"><img src="${responsiveImage(p.images[0]).src}" srcset="${responsiveImage(p.images[0]).srcset}" sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 300px" width="960" height="1200" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.remove()"></div>` : `<div class="card-img card-ph" aria-hidden="true"><span>${esc(p.tag)}</span></div>`}
+      ${(p.images || [])[0] ? `<div class="card-img" style="--bg:url('${absUrl(responsiveImage(p.images[0]).src)}')"><img src="${responsiveImage(p.images[0]).src}" srcset="${responsiveImage(p.images[0]).srcset}" sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 300px" width="960" height="1200" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></div>` : `<div class="card-img card-ph" aria-hidden="true"><span>${esc(p.tag)}</span></div>`}
       <div class="card-meta">${availLabel(p)}<span class="tag">Réplica Premium</span></div>
       <h3><a href="producto.html?id=${p.id}">${esc(p.name)}</a></h3>
       <div class="card-foot">

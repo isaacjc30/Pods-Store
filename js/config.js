@@ -97,7 +97,7 @@ const CONFIG = {
       name: "AirPods Pro 3",
       tag: "Audífonos",
       price: 429,
-      desc: "Réplica Premium.",
+      desc: "Réplica Premium",
       images: ["img/products/pro3-1.jpg", "img/products/Pro3-2.jpg"],
     },
     {

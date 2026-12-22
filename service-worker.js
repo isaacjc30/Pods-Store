@@ -1,6 +1,6 @@
 // Caché local de páginas, hojas de estilo y scripts. Las fotos del catálogo y reseñas
 // siempre van a red para no conservar imágenes de producto más tiempo del necesario.
-const CACHE_NAME = "pods-store-static-v2";
+const CACHE_NAME = "pods-store-static-v3";
 const PRECACHE = [
   "index.html", "producto.html", "garantia.html", "privacidad.html", "terminos.html", "seguimiento.html", "admin.html",
   "css/styles.css", "css/shop.css",
